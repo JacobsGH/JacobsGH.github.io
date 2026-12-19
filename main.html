@@ -1,4 +1,5 @@
 ---
 layout: null
 ---
-{% include_relative petersburg-atlas/index.html -%}
+{% capture atlas %}{% include_relative petersburg-atlas/index.html %}{% endcapture -%}
+{{ atlas | replace_first: '<head>', '<head><base href="/petersburg-atlas/">' -}}
