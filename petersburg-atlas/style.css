@@ -46,6 +46,8 @@ main {flex:1;min-height:0;display:grid;grid-template-columns:1fr clamp(380px,32v
 .pin {display:grid;place-items:center;outline-offset:2px!important;border-radius:50%}
 .pin span,.num {display:grid;place-items:center;background:var(--color);color:white;font-weight:700;border-radius:50%;font-variant-numeric:tabular-nums}
 .pin span {width:30px;height:30px;font-size:13px;line-height:1;border:2px solid white;box-shadow:0 1px 5px #102f3870}
+.pin.nearby span,.num.nearby {background:white;color:var(--color);border:2px solid var(--color);font-size:12px}
+.pin.nearby span {width:33px;height:33px}
 .pin.cluster span {background:#153844;font-size:12px;width:33px;height:33px;box-shadow:0 0 0 3px #1538444f,0 1px 6px #16374150}
 .pin.active span,.pin:hover span {background:var(--gold);border-color:var(--ink);color:var(--ink);transform:scale(1.22);box-shadow:0 0 0 4px #fffc}
 .pin.muted:not(:hover) {opacity:.55}
@@ -81,6 +83,10 @@ h2 {font-size:clamp(28px,2.2vw,36px);text-wrap:balance}
 .meta {margin-top:9px;color:var(--color)}
 .hint {margin:18px 0;padding:13px 16px;background:#edf4ef;border-radius:0 9px 9px 0;border-left:3px solid var(--teal);font-size:15px}
 h3 {font-size:17px;margin:18px 0 6px;font-weight:700}
+article p + p {margin-top:10px}
+.discover {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:12px;padding:10px 14px;min-height:42px;text-align:left;border-radius:9px;background:#edf4ef;color:var(--teal);font-size:15px;font-weight:650}
+.discover:hover {background:#dfeee6}
+.cap {flex-wrap:wrap}
 article p {margin:0;line-height:1.57}
 .source {margin:16px 0;overflow-wrap:anywhere}
 .links {display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-weight:600}
