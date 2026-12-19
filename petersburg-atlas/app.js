@@ -7,8 +7,10 @@ const actions = byId('actions');
 const sections = [
   [1, 'Смольный и набережные', '#007567'],
   [9, 'От «Авроры» до Стрелки', '#235eaa'],
+  [19, 'Васильевский остров', '#8c3d69', 'full'],
   [21, 'Дворцовая и Исаакиевская', '#a34b19'],
   [31, 'Мойка и Коломна', '#74429c'],
+  [37, 'Измайловская слобода и канал Грибоедова', '#186881', 'full'],
   [41, 'Казанский собор и Летний сад', '#38702f'],
   [52, 'Театры и Фонтанка', '#b22f59'],
   [60, 'Петербург Достоевского и Лавра', '#006c88']
@@ -22,11 +24,14 @@ const duration = m => {
 const external = (url, label) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>';
 
 // Derive numbering, section boundaries and mileage from the same polylines as the map.
-function makeRoute(keys) {
+function makeRoute(mode) {
+  const keys = routes[mode];
   let total = 0;
   let group = 0;
   const stops = [];
-  const stages = sections.map(([id, name, color]) => ({id, name, color, path: [], meters: 0}));
+  const stages = sections
+    .filter(([, , , only]) => !only || only === mode)
+    .map(([id, name, color]) => ({id, name, color, path: [], meters: 0}));
   function append(id, point, leg = 0) {
     stops.push({id, point, leg, group, at: total, ...places[id]});
     total += leg;
@@ -47,7 +52,7 @@ function makeRoute(keys) {
   append(parseInt(last.split('-')[1], 10), tracks[last].at(-1));
   return {total, stops, stages};
 }
-const variants = {short: makeRoute(routes.short), full: makeRoute(routes.full)};
+const variants = {short: makeRoute('short'), full: makeRoute('full')};
 let mode = 'short';
 let route = variants[mode];
 let selected = -1;
@@ -200,8 +205,8 @@ function showHome() {
   render('<div class="intro"><h2>Маршрут прогулки</h2>' + stats(route.stops.length, route.total) +
     '<p>Время без остановок при 4,5 км/ч. Нажмите на участок или приблизьте группу меток ×2, ×3…</p></div>' +
     list + '<div class="foot">' +
-    (mode === 'short' ? 'В расширенный маршрут также входят Зимняя канавка, арка Новой Голландии и Феодоровский собор.' :
-      'Чтобы разделить прогулку на два дня, удобно сделать перерыв у Новой Голландии.') +
+    (mode === 'short' ? 'В расширенном варианте можно пройти по линиям Васильевского острова, увидеть сфинксов у Академии художеств и выйти к Фонтанке через Коломну.' :
+      'Прогулку удобно разделить на два дня у Синего моста. На следующий день начните с участка «Мойка и Коломна».') +
     '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения. Подход к Иоанновскому мосту показан приблизительно.</p>' +
     'Пешеходные линии · ' + external('https://routing.openstreetmap.de/about.html', 'OSRM / FOSSGIS') +
     '<br>Данные © ' + external('https://www.openstreetmap.org/copyright', 'OpenStreetMap, ODbL') +
@@ -226,7 +231,7 @@ function showStage(j) {
     '<h2>' + s.name + '</h2>' + stats(s.end - s.start + 1, s.meters) + '</div>';
   for (let i = s.start; i <= s.end; i++) html += row(i);
   render(html, '<button data-index="' + s.start + '" class="primary">К началу участка →</button>' +
-    (j < sections.length - 1 ? '<button data-stage="' + (j + 1) + '">Дальше →</button>' : ''));
+    (j < route.stages.length - 1 ? '<button data-stage="' + (j + 1) + '">Дальше →</button>' : ''));
   fit(s.path);
   drawMarkers();
 }
@@ -255,6 +260,7 @@ function showPlace(i) {
     '<div class="hint">' + note + (next ? '<button data-leg aria-pressed="false">Показать путь до № ' +
       (i + 2) + ' · ' + walk(p.leg) + ' →</button>' : '') + '</div><h3>История</h3><p>' + p.history +
     '</p><h3>На что обратить внимание</h3><p>' + p.detail + '</p>' +
+    '<h3>' + p.headline + '</h3><p>' + p.story + '</p>' +
     '<div class="source">Источник · ' + external(p.source, source) + '</div>' +
     '<div class="links">' + external(location, 'Точка в Яндекс Картах') +
     (next ? external(walkLink, 'Пешком до № ' + (i + 2) + ' · ' + walk(p.leg)) +
@@ -267,16 +273,23 @@ function showPlace(i) {
 }
 
 function switchMode(name) {
-  const id = route.stops[selected]?.id;
+  // The extended walk has different section boundaries and numbering.
+  const previous = route;
+  const anchor = selected >= 0 ? selected : route.stages[section]?.start;
   mode = name;
   route = variants[name];
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === name);
   });
-  const i = route.stops.findIndex(p => p.id === id);
-  if (i >= 0) showPlace(i);
-  else if (section >= 0) showStage(section);
-  else showHome();
+  // For an omitted detour, show the section where it starts.
+  if (anchor === undefined) return showHome();
+  for (let j = anchor; j >= 0; j--) {
+    const i = route.stops.findIndex(p => p.id === previous.stops[j].id);
+    if (i < 0) continue;
+    if (j === selected) return showPlace(i);
+    return showStage(route.stops[i].group);
+  }
+  showHome();
 }
 document.querySelectorAll('[data-mode]').forEach(b => {
   b.querySelector('b').textContent = km(variants[b.dataset.mode].total);
@@ -294,8 +307,7 @@ function search() {
   }
   const words = term.split(' ');
   const matches = p => {
-    const title = normalize(p.name + (p.id === 34 ? ' Новая Голландия' : '') + (p.id === 69 ? ' Владимирский собор' : '') +
-      (p.id === 68 ? ' Большая Московская 2 Фёдор Михайлович' : ''));
+    const title = normalize(p.name + ' ' + (p.aliases || ''));
     return words.every(w => title.includes(w) || (w.startsWith('достоевск') && title.includes('достоевск')));
   };
   let result = '';
