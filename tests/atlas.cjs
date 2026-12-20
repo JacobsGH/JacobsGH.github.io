@@ -13,16 +13,37 @@ async function checkCards(page, name, stops, sections, length) {
   await page.click('[data-mode="' + name + '"]');
   assert.equal(await page.locator('#panel [data-stage]').count(), sections);
   assert.equal(await page.locator('.stats span').first().textContent(), length);
+  await page.click('.row[data-stage="0"]');
+  for (let j = 0; j < sections; j++) {
+    if (j) await page.click('nav [data-stage="' + j + '"]');
+    const first = await page.locator('#panel .row').first().getAttribute('data-index');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => selected), Number(first));
+    await page.click('article .back');
+    assert.equal(await page.evaluate(() => section), j);
+  }
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.locator('.row[data-stage]').count(), sections);
   const result = await page.evaluate(() => {
     const issues = [];
     const check = (ok, label) => { if (!ok) issues.push(label); };
     const fits = () => [panel, actions, document.body].every(el => el.scrollWidth <= el.clientWidth + 1);
+    const rect = map.getContainer().getBoundingClientRect();
+    const controls = [...document.querySelectorAll('.tools button, .leaflet-control')]
+      .map(el => el.getBoundingClientRect());
+    const unobstructed = point => {
+      const pos = map.latLngToContainerPoint(point);
+      const x = rect.left + pos.x;
+      const y = rect.top + pos.y;
+      return controls.every(r => x < r.left || x > r.right || y < r.top || y > r.bottom);
+    };
     const labels = new Set();
     let groups = 0;
     for (const [index, stage] of route.stages.entries()) {
       showStage(index);
       check(panel.querySelectorAll('.row').length === stage.end - stage.start + 1, 'stage ' + index);
       check(fits(), 'stage width ' + index);
+      check(route.stops.slice(stage.start, stage.end + 1).every(p => unobstructed(p.point)), 'covered stage ' + index);
     }
     for (const [i, stop] of route.stops.entries()) {
       if (stop.nearby.length) {
@@ -30,6 +51,7 @@ async function checkCards(page, name, stops, sections, length) {
         groups++;
         check(fits() && panel.querySelectorAll('.row').length === stop.nearby.length, 'area ' + stop.label);
         check(stop.nearby.every(p => map.getBounds().contains(p.point)), 'area bounds ' + stop.label);
+        check(stop.nearby.every(p => unobstructed(p.point)), 'covered area ' + stop.label);
       }
       for (const [n, p] of [stop, ...stop.nearby].entries()) {
         showPlace(i, n - 1);
@@ -55,6 +77,9 @@ async function checkCards(page, name, stops, sections, length) {
           check(walks[0].searchParams.get('rtext') === p.point.join() + '~' + next.point.join(), 'leg ' + p.label);
           panel.querySelector('[data-leg]').click();
           check(preview && line.every(pt => map.getBounds().contains(pt)), 'preview ' + p.label);
+          check(unobstructed(p.point) && unobstructed(next.point), 'covered leg ' + p.label);
+          panel.querySelector('[data-leg]').click();
+          check(!preview && map.getBounds().contains(p.point), 'return ' + p.label);
         } else {
           check(!walks.length && !panel.querySelector('[data-leg]'), 'finish');
         }
@@ -131,6 +156,12 @@ async function run() {
     assert.equal(await page.locator('h2').innerText(), 'Исаакиевский собор');
     await enter('Владимирская площадь');
     assert.equal(await page.evaluate(() => currentPlace().id), 68);
+    await page.fill('#query', 'Египетский мост');
+    await page.click('[data-mode=short]');
+    assert.equal(await page.inputValue('#query'), 'Египетский мост');
+    await page.click('.row[data-full]');
+    assert.equal(await page.evaluate(() => currentPlace().id), 84);
+    assert.equal(await page.getAttribute('[data-mode=full]', 'aria-pressed'), 'true');
     await checkCards(page, 'short', 70, 7, '29,7 км');
     await checkCards(page, 'full', 91, 9, '39,5 км');
     for (const [width, height] of [[320,568], [480,320], [568,320], [844,390], [768,1024], [1440,900]]) {

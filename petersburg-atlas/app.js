@@ -156,11 +156,13 @@ function drawLines() {
 }
 
 function fit(path, maxZoom = 17) {
-  const width = map.getSize().x;
-  const small = map.getSize().y < 260;
+  const {x: width, y: height} = map.getSize();
+  // Leave room for the toolbar, zoom buttons and attribution around the pins.
+  const top = Math.min(68, Math.floor(height * 0.35));
+  const bottom = Math.min(byId('warning').hidden ? 42 : 74, Math.floor(height * 0.35));
   map.fitBounds(L.latLngBounds(path), {
-    paddingTopLeft: [width < 500 ? 24 : 45, small ? 28 : 58],
-    paddingBottomRight: [width < 500 ? 30 : 45, small ? 26 : 38], animate: false, maxZoom
+    paddingTopLeft: [width < 500 ? 24 : 45, top],
+    paddingBottomRight: [Math.min(60, Math.floor(width * 0.28)), bottom], animate: false, maxZoom
   });
 }
 
@@ -263,7 +265,7 @@ function showHome() {
     list + '<div class="foot">' +
     (mode === 'short' ? 'В расширенном варианте можно пройти по линиям Васильевского острова, увидеть сфинксов у Академии художеств и выйти к Фонтанке через Коломну.' :
       'Прогулку удобно разделить на два дня у Синего моста. На следующий день начните с участка «Мойка и Коломна».') +
-    '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения. Подход к Иоанновскому мосту показан приблизительно.</p>' +
+    '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения.</p>' +
     'Пешеходные линии · ' + external('https://routing.openstreetmap.de/about.html', 'OSRM / FOSSGIS') +
     '<br>Данные © ' + external('https://www.openstreetmap.org/copyright', 'OpenStreetMap, ODbL') +
     ' · ' + external('https://leafletjs.com/', 'Leaflet') + '</div>',
@@ -430,12 +432,18 @@ function focusPlace(p) {
 function switchMode(name) {
   // The extended walk has different section boundaries and numbering.
   const previous = route;
+  const term = query.value;
   const anchor = selected >= 0 ? selected : route.stages[section]?.start;
   mode = name;
   route = variants[name];
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === name);
   });
+  if (normalize(term)) {
+    showHome();
+    query.value = term;
+    return search();
+  }
   // For an omitted detour, show the section where it starts.
   if (directory) return showDirectory();
   if (anchor === undefined) return showHome();
@@ -521,9 +529,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') showHome();
   if (e.target.closest('#map')) return;
   if (directory || query.value) return;
-  if (nearbyIndex >= 0 || browsingArea) {
+  if (section >= 0 || nearbyIndex >= 0 || browsingArea) {
     if (e.key === 'ArrowRight') actions.querySelector('.primary').click();
-    if (e.key === 'ArrowLeft') actions.querySelector('button').click();
+    if (e.key === 'ArrowLeft') {
+      if (section >= 0) showHome();
+      else actions.querySelector('button').click();
+    }
     return;
   }
   if (e.key === 'ArrowRight') showPlace(selected + 1);
