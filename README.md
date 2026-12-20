@@ -8,6 +8,8 @@
 
 [Открыть атлас](https://jacobsgh.github.io/petersburg-atlas/)
 
+[Читать маршрут по участкам](https://jacobsgh.github.io/petersburg-atlas/marshrut.html)
+
 [Материалы по Git](https://jacobsgh.github.io/git-main.html)
 
 ## Как пользоваться атласом
