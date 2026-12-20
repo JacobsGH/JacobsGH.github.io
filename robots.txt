@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jacobsgh.github.io/sitemap.xml
+Sitemap: https://peterburg-peshkom.ru/sitemap.xml
