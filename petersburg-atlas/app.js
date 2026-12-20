@@ -18,10 +18,12 @@ const sections = [
 ];
 const km = m => (m / 1000).toFixed(1).replace('.', ',') + ' км';
 const walk = m => m >= 1000 ? km(m) : Math.round(m / 5) * 5 + ' м';
-const duration = m => {
-  const minutes = Math.round(m / 75);
-  return (minutes >= 60 ? Math.floor(minutes / 60) + ' ч ' : '') + minutes % 60 + ' мин';
-};
+function minutesText(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours && hours + ' ч', rest && rest + ' мин'].filter(Boolean).join(' ') || '0 мин';
+}
+const duration = meters => minutesText(Math.round(meters / 75));
 const external = (url, label) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>';
 
 // Derive numbering, section boundaries and mileage from the same polylines as the map.
@@ -30,7 +32,10 @@ function makeRoute(mode) {
   let total = 0;
   let group = 0;
   const stops = [];
-  const stages = sections
+  const walk = walks[mode];
+  const custom = walk.stages || [[parseInt(keys[0], 10), walk.title]];
+  const parts = walk.keys ? custom.map(([id, name], i) => [id, name, sections[i].at(2)]) : sections;
+  const stages = parts
     .filter(([, , , only]) => !only || only === mode)
     .map(([id, name, color]) => ({id, name, color, path: [], meters: 0}));
   function append(id, point, leg = 0) {
@@ -65,10 +70,13 @@ function makeRoute(mode) {
       return pin;
     });
   });
-  return {total, stops, stages, pins};
+  const walking = Math.round(total / 75);
+  const visit = walking + stops.reduce((sum, stop) => sum + guide[stop.id].minutes, 0);
+  return {...walk, total, stops, stages, pins, walking, visit};
 }
-const variants = {short: makeRoute('short'), full: makeRoute('full')};
-let mode = 'short';
+const variants = Object.fromEntries(Object.keys(walks).map(name => [name, makeRoute(name)]));
+const requested = new URLSearchParams(location.search).get('walk');
+let mode = Object.hasOwn(variants, requested) ? requested : 'short';
 let route = variants[mode];
 let selected = -1;
 let section = -1;
@@ -225,6 +233,7 @@ function drawMarkers() {
 
 
 function render(html, buttons = '') {
+  stopReading();
   panel.innerHTML = html;
   panel.scrollTop = 0;
   actions.innerHTML = buttons;
@@ -254,23 +263,24 @@ function stats(count, meters) {
 }
 function showHome() {
   setView();
-  const list = route.stages.map((s, i) =>
+  const extras = route.pins.length - route.stops.length;
+  const list = route.stages.length === 1 ? route.stops.map((_, i) => row(i)).join('') : route.stages.map((s, i) =>
     '<button class="row" data-stage="' + i + '" style="--color:' + s.color + '">' +
       '<span class="num">' + (i + 1) + '</span><span>' + s.name +
       '<small>№ ' + (s.start + 1) + '–' + (s.end + 1) + ' · ' + km(s.meters) + '</small></span><i>›</i></button>'
   ).join('');
   render('<div class="intro"><h2>Маршрут прогулки</h2>' + stats(route.stops.length, route.total) +
-    '<p>Время без остановок при 4,5 км/ч. Нажмите на участок или приблизьте группу меток ×2, ×3…</p>' +
-    '<button class="discover" data-directory>Ещё ' + placeCount(route.pins.length - route.stops.length) +
-    ' рядом с маршрутом <span>→</span></button></div>' +
+    '<p>Время указано без остановок. С осмотром около <strong>' + minutesText(route.visit) + '</strong>.</p>' +
+    '<p>' + route.summary + '</p>' +
+    (extras ? '<button class="discover" data-directory>Ещё ' + placeCount(extras) +
+      ' рядом с маршрутом <span>→</span></button>' : '') + '</div>' +
     list + '<div class="foot">' + routeDescription +
-    (mode === 'short' ? 'В расширенном варианте можно пройти по линиям Васильевского острова, увидеть сфинксов у Академии художеств и выйти к Фонтанке через Коломну.' :
-      'Прогулку удобно разделить на два дня у Синего моста. На следующий день начните с участка «Мойка и Коломна».') +
+    '<p>Время рассчитано при скорости 4,5 км/ч. На остановках учтён короткий осмотр с улицы. Время в музеях и заходы к местам рядом добавьте отдельно.</p>' +
     '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения.</p>' +
     'Пешеходные линии · ' + external('https://routing.openstreetmap.de/about.html', 'OSRM / FOSSGIS') +
     '<br>Данные © ' + external('https://www.openstreetmap.org/copyright', 'OpenStreetMap, ODbL') +
     ' · ' + external('https://leafletjs.com/', 'Leaflet') + '</div>',
-    '<button class="primary" data-index="0">Начать у Смольного собора <span>→</span></button>');
+    '<button class="primary" data-index="0">Начать прогулку <span>→</span></button>');
   fit(route.stages.flatMap(s => s.path));
   drawMarkers();
 }
@@ -280,7 +290,7 @@ function row(i, other = false) {
   const p = r.stops[i];
   return '<button class="row" data-index="' + i + '" ' + (other ? 'data-full ' : '') +
     'style="--color:' + r.stages[p.group].color + '"><span class="num">' + (i + 1) +
-    '</span><span>' + p.name + '<small>' + (other ? 'Расширенный маршрут' : km(p.at) + ' от старта') +
+    '</span><span>' + p.name + '<small>' + (other ? 'Большой Петербург' : km(p.at) + ' от старта') +
     (p.nearby.length ? ' · Рядом ещё ' + p.nearby.length : '') +
     '</small></span><i>›</i></button>';
 }
@@ -309,11 +319,12 @@ function showDirectory() {
     'Заходы к ним по желанию, в километраж и время прогулки они не входят.</p></div>' + rows,
     '<button class="primary" data-home>К маршруту</button>');
 }
-function nearbyRow(p) {
-  const stop = route.stops[p.parent];
+function nearbyRow(p, other = false) {
+  const r = other ? variants.full : route;
+  const stop = r.stops[p.parent];
   return '<button class="row" data-index="' + p.parent + '" data-nearby="' + p.offset +
-    '" style="--color:' + route.stages[p.group].color + '"><span class="num nearby">' + p.label +
-    '</span><span>' + p.name + '<small>' + walk(p.distance) + ' по прямой от № ' + stop.label +
+    '" ' + (other ? 'data-full ' : '') + 'style="--color:' + r.stages[p.group].color + '"><span class="num nearby">' + p.label +
+    '</span><span>' + p.name + '<small>' + (other ? 'Большой Петербург' : walk(p.distance) + ' по прямой от № ' + stop.label) +
     '</small></span><i>›</i></button>';
 }
 function fitArea() {
@@ -327,7 +338,7 @@ function showArea(i) {
   render('<div class="intro"><button class="back" data-directory>← Все подборки</button>' +
     '<h2>' + stop.name + '</h2><p>' + placeCount(stop.nearby.length) + ' рядом с № ' + stop.label +
     '. Расстояния от метки по прямой. Дополнительные переходы в длину маршрута не входят.</p></div>' +
-    stop.nearby.map(nearbyRow).join(''),
+    stop.nearby.map(pin => nearbyRow(pin)).join(''),
     '<button data-index="' + i + '">← К № ' + stop.label + '</button>' +
     '<button class="primary" data-index="' + i + '" data-nearby="0">Смотреть по порядку →</button>');
   fitArea();
@@ -390,9 +401,13 @@ function showPlace(i, j = -1) {
       '<small>Дополнительный путь не входит в километраж. Учитывайте входы и часы работы.</small>';
     buttons = nearbyActions(i, j);
   } else {
-    back = '<button class="back" data-stage="' + p.group + '">← Участок ' + (p.group + 1) + ' · ' + s.name + '</button>';
+    back = route.stages.length === 1 ? '<button class="back" data-home>← Все остановки</button>' :
+      '<button class="back" data-stage="' + p.group + '">← Участок ' + (p.group + 1) + ' · ' + s.name + '</button>';
     cap = '<b>№ ' + (i + 1) + ' из ' + route.stops.length + '</b> · ' + km(p.at) + ' от старта';
-    hint = (mode === 'short' && p.shortNote || p.note) +
+    const key = routes[mode][i];
+    const note = !next ? route.finish || p.note :
+      (i === 0 && route.start) || directions[key] || (routes.short.includes(key) && p.shortNote) || p.note;
+    hint = note +
       (next ? '<button data-leg aria-pressed="false">Показать путь до № ' + (i + 2) + ' · ' +
         walk(p.leg) + ' →</button>' : '');
     links = next ? walkingLink(p, next, 'Пешком до № ' + (i + 2) + ' · ' + walk(p.leg)) +
@@ -414,6 +429,7 @@ function showPlace(i, j = -1) {
     p.kind + (p.era ? ' · ' + p.era : '') + '</div>' + nearby +
     '<div class="hint">' + hint + '</div>' + description(p) +
     '<div class="links">' + external(location, 'Точка в Яндекс Картах') + links + '</div></article>', buttons);
+  addGuide(p);
   focusPlace(p);
   drawMarkers();
 }
@@ -437,6 +453,11 @@ function switchMode(name) {
   const anchor = selected >= 0 ? selected : route.stages[section]?.start;
   mode = name;
   route = variants[name];
+  document.querySelector('h1').textContent = route.title;
+  const url = new URL(location.href);
+  if (mode === 'short') url.searchParams.delete('walk');
+  else url.searchParams.set('walk', mode);
+  if (url.protocol.startsWith('http') && url.href !== location.href) history.replaceState(null, '', url);
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === name);
   });
@@ -445,6 +466,7 @@ function switchMode(name) {
     query.value = term;
     return search();
   }
+  if (route.keys || previous.keys) return showHome();
   // For an omitted detour, show the section where it starts.
   if (directory) return showDirectory();
   if (anchor === undefined) return showHome();
@@ -456,10 +478,33 @@ function switchMode(name) {
   }
   showHome();
 }
-document.querySelectorAll('[data-mode]').forEach(b => {
-  b.querySelector('b').textContent = km(variants[b.dataset.mode].total);
-  b.onclick = () => switchMode(b.dataset.mode);
-});
+const catalog = byId('catalog');
+function listWalks(timing) {
+  byId('estimate').textContent = timing === 'visit' ?
+    'От коротких к длинным. Включён осмотр с улицы, без заходов в музеи и к местам рядом.' :
+    'От коротких к длинным. Время в пути при скорости 4,5 км/ч без остановок.';
+  catalog.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === timing));
+  byId('modes').innerHTML = Object.entries(variants)
+    .sort(([, a], [, b]) => a[timing] - b[timing] || a.total - b.total)
+    .map(([name, r], i) =>
+      '<button data-mode="' + name + '" aria-pressed="' + (mode === name) + '">' +
+      '<span class="rank">' + (i + 1) + '</span><span>' + r.title +
+      '<small>' + km(r.total) + ' · ' + placeCount(r.stops.length) + '</small></span>' +
+      '<b>' + minutesText(r[timing]) + '</b></button>').join('');
+  byId('modes').scrollTop = 0;
+}
+byId('choose').onclick = () => {
+  catalog.showModal();
+  byId('modes').scrollTop = 0;
+};
+catalog.onclick = e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.time) return listWalks(button.dataset.time);
+  catalog.close();
+  if (button.dataset.mode && button.dataset.mode !== mode) switchMode(button.dataset.mode);
+};
+listWalks('visit');
 
 const normalize = text => text.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
 // Accept Latin lookalikes only in marker numbers.
@@ -489,9 +534,11 @@ function search() {
       if (number ? normalize(pin.label) === label : matches(pin)) result += nearbyRow(pin);
     }
   });
-  if (mode === 'short' && !number) {
+  if (mode !== 'full' && !number) {
     variants.full.stops.forEach((p, i) => {
-      if (!route.stops.some(s => s.id === p.id) && matches(p)) result += row(i, true);
+      if (route.stops.some(s => s.id === p.id)) return;
+      if (matches(p)) result += row(i, true);
+      for (const pin of p.nearby) if (matches(pin)) result += nearbyRow(pin, true);
     });
   }
   render(result || '<div class="intro">Ничего не найдено. Попробуйте часть названия.</div>',
@@ -517,7 +564,10 @@ document.querySelector('aside').addEventListener('click', e => {
     drawLines();
     drawMarkers();
   }
-  if ('full' in data) switchMode('full');
+  if ('full' in data) {
+    query.value = '';
+    switchMode('full');
+  }
   if ('directory' in data) showDirectory();
   if ('area' in data) showArea(+data.area);
   if ('index' in data) showPlace(+data.index, Number(data.nearby ?? -1));
@@ -526,7 +576,7 @@ document.querySelector('aside').addEventListener('click', e => {
 });
 byId('home').onclick = byId('overview').onclick = showHome;
 document.addEventListener('keydown', e => {
-  if (e.target === query || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]') || e.target === query || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') showHome();
   if (e.target.closest('#map')) return;
   if (directory || query.value) return;

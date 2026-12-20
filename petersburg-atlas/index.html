@@ -5,14 +5,18 @@
   <link rel="icon" type="image/png" sizes="120x120" href="/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102f38">
-  <title>Петербург пешком — маршрут от Смольного до Лавры</title>
-  <meta name="description" content="Интерактивный путеводитель по Санкт-Петербургу. Пеший маршрут от Смольного собора до Александро-Невской лавры с картой и историями остановок.">
+  <title>Петербург пешком — прогулки по Санкт-Петербургу на карте</title>
+  <meta name="description" content="Пешие маршруты по Санкт-Петербургу на карте. Выберите прогулку по длительности, посмотрите фотографии и узнайте историю 141 достопримечательности.">
   <link rel="canonical" href="https://peterburg-peshkom.ru/">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script defer src="places.js"></script>
   <script defer src="routes.js"></script>
+  <script defer src="walks.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="details.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -23,11 +27,27 @@
       </svg>
       <div><div class="eyebrow">Петербург пешком</div><h1>От Смольного до Лавры</h1></div>
     </div>
-    <div id="modes" role="group" aria-label="Вариант прогулки">
-      <button data-mode="short">Основной <b></b></button>
-      <button data-mode="full">Расширенный <b></b></button>
-    </div>
+    <button id="choose" aria-haspopup="dialog" aria-controls="catalog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></svg>
+      Маршруты <span aria-hidden="true">⌄</span>
+    </button>
   </header>
+  <dialog id="catalog" aria-labelledby="walk-title">
+    <div class="catalog-head">
+      <button class="close" aria-label="Закрыть выбор маршрута">×</button>
+      <h2 id="walk-title">Выберите прогулку</h2>
+      <div class="timing" role="group" aria-label="Сортировка по длительности">
+        <button data-time="visit" aria-pressed="true">С осмотром</button>
+        <button data-time="walking" aria-pressed="false">Только ходьба</button>
+      </div>
+      <p id="estimate"></p>
+    </div>
+    <div id="modes"></div>
+  </dialog>
+  <dialog id="lightbox" aria-labelledby="photo-title">
+    <button class="close" aria-label="Закрыть фотографию">×</button>
+    <div id="photo-body"></div>
+  </dialog>
   <main>
     <section class="canvas" aria-label="Интерактивная карта">
       <div id="map" aria-label="Пешеходный маршрут по Санкт-Петербургу"></div>
@@ -54,7 +74,7 @@
       <div id="panel" tabindex="-1">
         <div class="intro">
           <h2>Маршрут прогулки</h2>
-          <p id="route-description">Два пеших маршрута по Санкт-Петербургу ведут от Смольного собора до Александро-Невской лавры. Среди остановок — Летний сад, Петропавловская крепость и Стрелка Васильевского острова. На карте отмечены достопримечательности, к которым прилагаются исторические справки и подсказки для осмотра. <a href="marshrut.html">Читать маршрут по участкам</a>.</p>
+          <p id="route-description">Выберите прогулку по Санкт-Петербургу от короткого знакомства с Дворцовой площадью до большого маршрута от Смольного собора к Александро-Невской лавре. Среди остановок — Летний сад, Петропавловская крепость и Стрелка Васильевского острова. На карте отмечены достопримечательности, к которым прилагаются исторические справки и подсказки для осмотра. <a href="marshrut.html">Сравнить маршруты и прочитать описания</a>.</p>
           <noscript><p>Для интерактивной карты включите JavaScript.</p></noscript>
         </div>
       </div>

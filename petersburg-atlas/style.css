@@ -17,7 +17,7 @@ button:focus-visible,a:focus-visible,.pin:focus-visible {outline:3px solid #d188
 a {color:var(--teal);text-underline-offset:3px}
 svg {display:block}
 button svg,.search svg {width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-header,.brand,#modes,.bar,.search,nav,.tools button,.cap,.stats {display:flex;align-items:center}
+header,.brand,.bar,.search,nav,.tools button,.cap,.stats {display:flex;align-items:center}
 header {justify-content:space-between;gap:14px;padding:10px 24px;background:#102f38;color:#fffefa}
 .brand {gap:13px;line-height:1.1}
 .brand svg {width:60px;height:50px}
@@ -25,12 +25,6 @@ header {justify-content:space-between;gap:14px;padding:10px 24px;background:#102
 .eyebrow {font-size:10px;letter-spacing:.17em;font-weight:650;text-transform:uppercase;margin:0 0 4px 2px}
 h1,h2 {margin:0;font-family:Georgia,"Times New Roman",serif;line-height:1.09;letter-spacing:-.025em}
 h1 {font-size:clamp(24px,2.2vw,32px);font-weight:500}
-#modes {padding:3px;border:1px solid #ffffff46;border-radius:12px;gap:4px}
-#modes button {font-size:14px;font-weight:600;padding:8px 13px;border-radius:8px}
-#modes button[aria-pressed=false]:hover {background:#ffffff14}
-#modes b {margin-left:7px;color:var(--gold);font-weight:500;white-space:nowrap}
-#modes [aria-pressed=true] {background:var(--paper);color:var(--ink)}
-#modes [aria-pressed=true] b {color:var(--teal);font-weight:700}
 main {flex:1;min-height:0;display:grid;grid-template-columns:1fr clamp(380px,32vw,500px);grid-template-rows:100%}
 .canvas {position:relative;isolation:isolate;min-width:0}
 #map {position:absolute;inset:0;background-color:#e3ebe9;background-image:linear-gradient(#c5d5d455 1px,transparent 1px),linear-gradient(90deg,#c5d5d455 1px,transparent 1px);background-size:40px 40px}
@@ -103,8 +97,6 @@ nav .primary span {margin-left:10px}
   .brand {gap:11px}
   .brand svg {width:48px;height:46px}
   .eyebrow {font-size:9px}
-  #modes button {padding:6px 13px;line-height:1.3}
-  #modes b {display:block;margin:0;font-size:13px}
   main {grid-template-columns:1fr 355px}
   .bar,nav {padding:11px 16px}
   .intro,.foot,article {padding:18px 20px}
@@ -116,9 +108,6 @@ nav .primary span {margin-left:10px}
   .brand svg {width:33px;height:27px}
   .eyebrow {display:none}
   h1 {font-size:22px}
-  #modes {margin-top:3px;padding:2px;border:0;border-radius:9px;background:#ffffff14;gap:1px}
-  #modes button {flex:auto;font-size:13px;padding:9px 1px}
-  #modes b {margin-left:3px;display:inline;font-size:12px}
   main {grid-template-columns:100%;grid-template-rows:42% minmax(0,1fr)}
   .bar {padding:8px 13px}
   #home,.search {height:40px}
@@ -137,7 +126,6 @@ nav .primary span {margin-left:10px}
   .leaflet-container .leaflet-control-attribution {font-size:10px}
   @media(max-height:620px) {
     .brand {display:none}
-    #modes {margin:0}
     main {grid-template-rows:41% minmax(0,1fr)}
   }
 }
@@ -146,8 +134,6 @@ nav .primary span {margin-left:10px}
   .eyebrow,.brand svg {display:none}
   h1 {font-size:20px}
   header {padding:3px 13px}
-  #modes button {font-size:12px;padding:6px}
-  #modes b {font-size:12px;margin-left:3px;display:inline}
   .bar,nav {padding:6px 10px}
   .intro,article,.foot {padding:12px 16px}
   .search,#home {height:36px}
@@ -167,7 +153,6 @@ main.expanded {grid-template:100% / 100%}
   input::placeholder {font-size:13px}
   .tools button span {display:none}
   .tools button {height:38px}
-  #modes button {font-size:12px}
   .stats {font-size:13px}
   article h2 {font-size:23px}
 }
@@ -202,4 +187,79 @@ main.expanded {grid-template:100% / 100%}
 .pin[data-landmark="Старт"]::after {background:var(--teal)}
 @media(max-height:630px) {
   .pin[data-landmark="Финиш"]::after {top:auto;bottom:calc(100% + 5px)}
+}
+
+/* Route picker and guide cards */
+#choose,.listen {display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;font-size:15px;border-radius:9px;padding:9px 15px}
+#choose {background:var(--paper);flex:none;color:var(--ink)}
+#choose:hover,.listen:hover {background:#deeee9}
+#choose span {font-size:17px;line-height:1;transform:translateY(-2px)}
+dialog {color:var(--ink);background:var(--paper);padding:0;border:0;border-radius:16px;box-shadow:0 15px 75px #001a2070}
+dialog::backdrop {background:#05232cc2}
+.close {display:grid;place-items:center;font-size:26px;width:38px;height:38px;background:#edf4ef;color:var(--teal);border-radius:50%;line-height:1}
+#catalog {width:min(540px,95vw);height:min(790px,92dvh);max-height:95dvh;overflow:hidden}
+#catalog[open] {display:flex;flex-direction:column}
+.catalog-head {padding:22px 24px 13px;border-bottom:1px solid var(--line)}
+.catalog-head .close {float:right}
+.catalog-head h2 {font-size:30px;padding:3px 0 12px}
+.timing {display:flex;gap:3px;padding:3px;background:#edf4ef;border-radius:10px;margin:5px 0 10px}
+.timing button {flex:1;border-radius:8px;font-weight:600;font-size:14px;padding:8px 0}
+.timing [aria-pressed=true] {background:var(--teal);color:white}
+#estimate {font-size:14px;margin:0;color:var(--quiet)}
+#modes {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#modes button {width:100%;display:grid;grid-template-columns:29px 1fr auto;gap:13px;align-items:center;padding:14px 22px;text-align:left;font-size:16px;font-weight:650;line-height:1.3;border-bottom:1px solid var(--line)}
+#modes button:hover {background:#f3f6f4}
+#modes [aria-pressed=true] {background:#e5f1ed;box-shadow:inset 4px 0 var(--teal)}
+#modes [aria-pressed=true] .rank {background:var(--teal);color:white}
+#modes b {white-space:nowrap;color:var(--teal);font-size:15px;font-variant-numeric:tabular-nums}
+#modes small {display:block;font-size:13px;color:var(--quiet);font-weight:450;margin-top:4px}
+.rank {width:29px;height:29px;background:#edf2ef;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.gallery {display:flex;gap:6px;margin-top:14px}
+.preview {position:relative;flex:1;overflow:hidden;border-radius:10px;background:#edf3ef;min-width:0}
+.preview img {width:100%;height:clamp(145px,19vh,235px);display:block;object-fit:cover}
+.preview img.portrait {object-fit:contain;background:#102f38}
+.preview span {position:absolute;bottom:7px;right:7px;border-radius:6px;background:#072d39db;color:white;padding:3px 7px;font-size:12px}
+.preview span::before {content:"⤢ ";font-size:15px}
+#lightbox {width:fit-content;max-width:96vw;max-height:96dvh;background:#102f38;color:var(--paper)}
+#lightbox .close {position:absolute;top:12px;right:12px;box-shadow:0 1px 9px #0003}
+#photo-body {width:min(94vw,980px)}
+#photo-body img {width:100%;object-fit:contain;max-height:70dvh;display:block;background:#09212a}
+#photo-body h3 {font-weight:550;margin:13px 18px 5px}
+#photo-body small {display:block;margin:0 18px 16px;color:#d4e3e5}
+#photo-body a {color:var(--gold)}
+.facts {display:grid;gap:5px;margin:14px 0 12px;font-size:15px;line-height:1.4}
+.facts div:first-child {font-weight:650}
+.facts small,.facts a {font-size:14px}
+.facts small {color:var(--quiet)}
+.facts a {width:fit-content}
+.listen {background:#edf4ef;color:var(--teal);font-size:14px}
+.listen:disabled {color:var(--quiet)}
+@media(max-width:760px),(max-height:550px) {
+  header {display:flex;justify-content:space-between;gap:8px;padding:7px 12px;min-height:53px}
+  h1 {font-size:20px}
+  .brand {display:flex;min-width:0}
+  #choose {padding:9px 12px;font-size:14px;gap:6px}
+  #choose svg {width:18px;height:18px}
+}
+@media(max-width:490px) {
+  .brand svg,#choose svg {display:none}
+  h1 {font-size:19px}
+  #choose {font-size:13px;padding:10px 9px}
+  #catalog {max-width:96vw}
+  #modes button {padding:12px;grid-template-columns:23px 1fr auto;gap:8px;font-size:14px}
+  #modes b {font-size:13px}
+  .rank {font-size:12px;width:23px;height:23px}
+  .catalog-head {padding:12px}
+  .catalog-head h2 {font-size:23px;padding-bottom:8px}
+  .catalog-head .close {width:32px;height:32px}
+  #estimate {font-size:13px}
+  .preview img {height:155px}
+}
+@media(max-height:420px) {
+  header {min-height:44px;padding-block:3px}
+  .catalog-head {padding:6px 12px}
+  .catalog-head h2 {font-size:21px;padding:4px 0}
+  .timing {margin:5px 0;width:calc(100% - 44px)}
+  #estimate {font-size:12px}
+  #photo-body img {max-height:60dvh}
 }

@@ -10,6 +10,7 @@ const placeholder = fs.readFileSync(path.join(atlas, 'vendor/leaflet/images/laye
 
 async function checkCards(page, name, stops, sections, length) {
   await page.click('#home');
+  await page.click('#choose');
   await page.click('[data-mode="' + name + '"]');
   assert.equal(await page.locator('#panel [data-stage]').count(), sections);
   assert.equal(await page.locator('.stats span').first().textContent(), length);
@@ -59,6 +60,7 @@ async function checkCards(page, name, stops, sections, length) {
         labels.add(p.label);
         check(panel.querySelector('h2').innerText.replace(/\s/g, ' ') === p.name, 'title ' + p.label);
         check(panel.querySelectorAll('article p').length === 4 && p.context && p.story, 'text ' + p.label);
+        check(panel.querySelector('.facts')?.innerText.includes('Осмотр ≈'), 'guide ' + p.label);
         check(fits(), 'width ' + p.label);
         check(document.querySelector('.pin.active:not(.cluster)')?.textContent === p.label, 'marker ' + p.label);
         check(map.getBounds().contains(p.point), 'bounds ' + p.label);
@@ -92,6 +94,58 @@ async function checkCards(page, name, stops, sections, length) {
   });
   assert.deepEqual(result, {stops, places: stops + 50, groups: 19, issues: []});
   console.log(name, length, result);
+}
+
+async function checkWalks(page) {
+  await page.click('#home');
+  await page.click('#choose');
+  for (const timing of ['walking', 'visit']) {
+    await page.click('[data-time="' + timing + '"]');
+    const times = await page.locator('[data-mode]').evaluateAll((buttons, key) =>
+      buttons.map(b => variants[b.dataset.mode][key]), timing);
+    assert.equal(times.length, 13);
+    assert.deepEqual(times, [...times].sort((a, b) => a - b));
+  }
+  await page.click('[data-mode=palace]');
+  await page.click('nav .primary');
+  await page.click('.preview');
+  await page.locator('#lightbox img').evaluate(img => img.decode());
+  assert.match(await page.locator('#photo-body a').getAttribute('href'), /^https:\/\/commons\.wikimedia\.org\/\?curid=\d+$/);
+  await page.keyboard.press('Escape');
+  await page.locator('#lightbox').waitFor({state: 'hidden'});
+  assert.equal(await page.evaluate(() => currentPlace().id), 22);
+  await page.fill('#query', 'Кузнечный рынок');
+  await page.click('.row[data-full][data-nearby]');
+  assert.equal(await page.locator('article h2').innerText(), 'Кузнечный рынок');
+  const results = await page.evaluate(async () => {
+    const problems = [];
+    for (const [name, variant] of Object.entries(variants)) {
+      if (!variant.keys) continue;
+      showHome();
+      switchMode(name);
+      actions.querySelector('.primary').click();
+      for (const [i, stop] of variant.stops.entries()) {
+        if (currentPlace() !== stop || !panel.querySelector('.facts')) problems.push(name + ' at ' + i);
+        const next = variant.stops[i + 1];
+        if (next) {
+          const line = tracks[variant.keys[i]];
+          if (line.at(-1).join() !== next.point.join()) problems.push(name + ' gap ' + i);
+          panel.querySelector('[data-leg]').click();
+          if (!line.every(pt => map.getBounds().contains(pt))) problems.push(name + ' preview ' + i);
+        } else if (panel.querySelector('.hint').innerText !== variant.finish) problems.push(name + ' finish');
+        actions.querySelector('.primary').click();
+      }
+      if (selected !== -1) problems.push(name + ' reset');
+    }
+    const pictures = Object.values(photos).flat();
+    for (const photo of pictures) {
+      if (!['CC0', 'Общественное достояние'].includes(photo.license)) problems.push(photo.id);
+      await picture(photo).decode();
+    }
+    return {problems, pictures: pictures.length};
+  });
+  assert.deepEqual(results.problems, []);
+  console.log('Walks, duration sorting and local images passed.', results.pictures);
 }
 
 async function run() {
@@ -145,6 +199,7 @@ async function run() {
       assert.equal(await page.locator('.cap b').textContent(), '70А');
     }
     await page.keyboard.press('ArrowRight');
+    await page.click('#choose');
     await page.click('[data-mode=full]');
     assert.equal(await page.locator('.cap b').textContent(), '91Б');
     await page.click('.pin.active.nearby');
@@ -153,10 +208,11 @@ async function run() {
     await page.click('#expand');
     await page.locator('aside').waitFor();
     await enter('Исаакий');
-    assert.equal(await page.locator('h2').innerText(), 'Исаакиевский собор');
+    assert.equal(await page.locator('#panel h2').innerText(), 'Исаакиевский собор');
     await enter('Владимирская площадь');
     assert.equal(await page.evaluate(() => currentPlace().id), 68);
     await page.fill('#query', 'Египетский мост');
+    await page.click('#choose');
     await page.click('[data-mode=short]');
     assert.equal(await page.inputValue('#query'), 'Египетский мост');
     await page.click('.row[data-full]');
@@ -164,8 +220,17 @@ async function run() {
     assert.equal(await page.getAttribute('[data-mode=full]', 'aria-pressed'), 'true');
     await checkCards(page, 'short', 70, 7, '29,7 км');
     await checkCards(page, 'full', 91, 9, '39,5 км');
+    await checkWalks(page);
+    await page.click('#choose');
+    await page.click('[data-mode=short]');
     for (const [width, height] of [[320,568], [480,320], [568,320], [844,390], [768,1024], [1440,900]]) {
       await page.setViewportSize({width, height});
+      await page.click('#choose');
+      assert.ok(await page.evaluate(() => ['catalog', 'modes'].every(id => {
+        const el = document.getElementById(id);
+        return el.scrollWidth <= el.clientWidth + 1 && el.clientHeight >= 100;
+      })), 'catalog ' + width);
+      await page.click('#catalog .close');
       await page.click('#home');
       await page.click('nav .primary');
       await page.click('.discover');
