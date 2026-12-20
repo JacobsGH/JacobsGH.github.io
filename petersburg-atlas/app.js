@@ -97,13 +97,39 @@ L.control.attribution({prefix: false}).addTo(map);
 L.control.zoom({position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
 L.control.scale({imperial: false, maxWidth: 95}).addTo(map);
 const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, keepBuffer: 2, updateWhenIdle: true,
+  maxZoom: 19, keepBuffer: 2, updateWhenIdle: true, crossOrigin: 'anonymous',
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 });
-let failures = 0;
-tiles.on('loading', () => { failures = 0; });
-tiles.on('tileerror', () => { failures++; });
-tiles.on('load', () => { byId('warning').hidden = !failures; });
+// An OSM denial page can arrive as a valid PNG. Its left edge has a
+// black/yellow caution stripe. Never obscure the route with that image.
+const sample = document.createElement('canvas');
+sample.width = 1;
+sample.height = 64;
+const pixels = sample.getContext('2d', {willReadFrequently: true});
+function blockedTile(tile) {
+  if (!pixels || tile.naturalWidth !== 256) return false;
+  pixels.drawImage(tile, 5, 0, 1, 64, 0, 0, 1, 64);
+  const data = pixels.getImageData(0, 0, 1, 64).data;
+  let yellow = 0, black = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 2] > 40 || data[i + 3] < 250) continue;
+    if (data[i] > 215 && data[i + 1] > 215) yellow++;
+    if (data[i] < 40 && data[i + 1] < 40) black++;
+  }
+  return yellow >= 20 && black >= 20 && yellow + black >= 56;
+}
+function markFailed({tile}) {
+  tile.style.visibility = 'hidden';
+  tile.classList.add('tile-failed');
+  byId('warning').hidden = false;
+}
+tiles.on('tileerror', markFailed);
+tiles.on('tileload', event => {
+  if (blockedTile(event.tile)) markFailed(event);
+});
+tiles.on('load', () => {
+  byId('warning').hidden = !tiles.getContainer()?.querySelector('.tile-failed');
+});
 byId('retry').onclick = () => { byId('warning').hidden = true; tiles.redraw(); };
 tiles.addTo(map);
 const lines = L.layerGroup().addTo(map);
@@ -311,6 +337,11 @@ function sourceLink(url) {
     'mostotrest-spb.krti.gov.spb.ru': 'Мостотрест',
     'culture.ru': 'Культура.РФ',
     'ru.wikipedia.org': 'Википедия',
+    'spbmuseum.ru': 'Музей истории Петербурга',
+    'gmgs.ru': 'Музей городской скульптуры',
+    'rusmuseumvrm.ru': 'Виртуальный Русский музей',
+    'encspb.ru': 'Энциклопедия Петербурга',
+    'igardens.ru': 'Сады Русского музея',
     'visit-petersburg.ru': 'Visit Petersburg'
   })[domain] || domain;
   return external(url, name);
@@ -422,11 +453,15 @@ document.querySelectorAll('[data-mode]').forEach(b => {
 });
 
 const normalize = text => text.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
+// Accept Latin lookalikes only in marker numbers.
+const labelLetters = {a: 'а', b: 'в', e: 'е', k: 'к'};
 function search() {
   const term = normalize(query.value);
-  if (!query.value) {
+  if (!term) {
+    const raw = query.value;
     const wasFocused = document.activeElement === query;
     showHome();
+    query.value = raw;
     if (wasFocused) query.focus();
     return;
   }
@@ -436,15 +471,16 @@ function search() {
     return words.every(w => title.includes(w) || (w.startsWith('достоевск') && title.includes('достоевск')));
   };
   let result = '';
-  const numeric = /^\d+$/.test(term);
+  const number = term.match(/^(\d+)\s*([а-яabek]?)$/);
+  const label = number && (String(+number[1]) + (labelLetters[number[2]] || number[2]));
   route.stops.forEach((p, i) => {
-    if (numeric ? i + 1 === +term : matches(p)) result += row(i);
-    if (numeric) return;
+    if (number && +number[1] !== i + 1) return;
+    if (number ? p.label === label : matches(p)) result += row(i);
     for (const pin of p.nearby) {
-      if (normalize(pin.label) === term || matches(pin)) result += nearbyRow(pin);
+      if (number ? normalize(pin.label) === label : matches(pin)) result += nearbyRow(pin);
     }
   });
-  if (mode === 'short' && !numeric) {
+  if (mode === 'short' && !number) {
     variants.full.stops.forEach((p, i) => {
       if (!route.stops.some(s => s.id === p.id) && matches(p)) result += row(i, true);
     });
@@ -454,7 +490,8 @@ function search() {
 }
 query.oninput = search;
 query.onkeydown = e => {
-  if (e.key === 'Enter') panel.querySelector('[data-index]')?.click();
+  if (e.isComposing) return;
+  if (e.key === 'Enter' && normalize(query.value)) panel.querySelector('[data-index]')?.click();
   if (e.key === 'Escape') { e.preventDefault(); showHome(); }
 };
 document.querySelector('aside').addEventListener('click', e => {
