@@ -4,6 +4,7 @@ const byId = id => document.getElementById(id);
 const panel = byId('panel');
 const query = byId('query');
 const actions = byId('actions');
+const routeDescription = byId('route-description')?.outerHTML ?? '';
 const sections = [
   [1, 'Смольный и набережные', '#007567'],
   [9, 'От «Авроры» до Стрелки', '#235eaa'],
@@ -262,7 +263,7 @@ function showHome() {
     '<p>Время без остановок при 4,5 км/ч. Нажмите на участок или приблизьте группу меток ×2, ×3…</p>' +
     '<button class="discover" data-directory>Ещё ' + placeCount(route.pins.length - route.stops.length) +
     ' рядом с маршрутом <span>→</span></button></div>' +
-    list + '<div class="foot">' +
+    list + '<div class="foot">' + routeDescription +
     (mode === 'short' ? 'В расширенном варианте можно пройти по линиям Васильевского острова, увидеть сфинксов у Академии художеств и выйти к Фонтанке через Коломну.' :
       'Прогулку удобно разделить на два дня у Синего моста. На следующий день начните с участка «Мойка и Коломна».') +
     '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения.</p>' +
