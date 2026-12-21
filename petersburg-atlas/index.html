@@ -29,23 +29,24 @@
     </div>
     <button id="choose" aria-haspopup="dialog" aria-controls="catalog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></svg>
-      Маршруты <span aria-hidden="true">⌄</span>
+      Маршруты
+      <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
     </button>
   </header>
   <dialog id="catalog" aria-labelledby="walk-title">
     <div class="catalog-head">
-      <button class="close" aria-label="Закрыть выбор маршрута">×</button>
       <h2 id="walk-title">Выберите прогулку</h2>
-      <div class="timing" role="group" aria-label="Сортировка по длительности">
-        <button data-time="visit" aria-pressed="true">С осмотром</button>
-        <button data-time="walking" aria-pressed="false">Только ходьба</button>
-      </div>
-      <p id="estimate"></p>
+      <button class="close" aria-label="Закрыть выбор маршрута">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+      <p id="estimate">Время включает ходьбу и осмотр с улицы.</p>
     </div>
     <div id="modes"></div>
   </dialog>
   <dialog id="lightbox" aria-labelledby="photo-title">
-    <button class="close" aria-label="Закрыть фотографию">×</button>
+    <button class="close" aria-label="Закрыть фотографию">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
     <div id="photo-body"></div>
   </dialog>
   <main>

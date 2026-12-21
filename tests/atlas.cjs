@@ -99,13 +99,11 @@ async function checkCards(page, name, stops, sections, length) {
 async function checkWalks(page) {
   await page.click('#home');
   await page.click('#choose');
-  for (const timing of ['walking', 'visit']) {
-    await page.click('[data-time="' + timing + '"]');
-    const times = await page.locator('[data-mode]').evaluateAll((buttons, key) =>
-      buttons.map(b => variants[b.dataset.mode][key]), timing);
-    assert.equal(times.length, 13);
-    assert.deepEqual(times, [...times].sort((a, b) => a - b));
-  }
+  assert.equal(await page.locator('.catalog-head button').count(), 1);
+  const times = await page.locator('[data-mode]').evaluateAll(buttons =>
+    buttons.map(b => variants[b.dataset.mode].visit));
+  assert.equal(times.length, 13);
+  assert.deepEqual(times, [...times].sort((a, b) => a - b));
   await page.click('[data-mode=palace]');
   await page.click('nav .primary');
   await page.click('.preview');
@@ -226,11 +224,20 @@ async function run() {
     for (const [width, height] of [[320,568], [480,320], [568,320], [844,390], [768,1024], [1440,900]]) {
       await page.setViewportSize({width, height});
       await page.click('#choose');
+      for (const selector of ['#choose .chevron', '#catalog .close svg']) {
+        const centered = await page.locator(selector).evaluate(icon => {
+          const button = icon.closest('button').getBoundingClientRect();
+          const mark = icon.querySelector('path').getBoundingClientRect();
+          return mark.width > 0 && Math.abs(mark.top + mark.bottom - button.top - button.bottom) < 1 &&
+            (icon.classList.contains('chevron') || Math.abs(mark.left + mark.right - button.left - button.right) < 1);
+        });
+        assert.ok(centered, selector + ' at ' + width);
+      }
       assert.ok(await page.evaluate(() => ['catalog', 'modes'].every(id => {
         const el = document.getElementById(id);
         return el.scrollWidth <= el.clientWidth + 1 && el.clientHeight >= 100;
       })), 'catalog ' + width);
-      await page.click('#catalog .close');
+      await page.click('#catalog .close svg');
       await page.click('#home');
       await page.click('nav .primary');
       await page.click('.discover');

@@ -479,19 +479,14 @@ function switchMode(name) {
   showHome();
 }
 const catalog = byId('catalog');
-function listWalks(timing) {
-  byId('estimate').textContent = timing === 'visit' ?
-    'От коротких к длинным. Включён осмотр с улицы, без заходов в музеи и к местам рядом.' :
-    'От коротких к длинным. Время в пути при скорости 4,5 км/ч без остановок.';
-  catalog.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === timing));
+function listWalks() {
   byId('modes').innerHTML = Object.entries(variants)
-    .sort(([, a], [, b]) => a[timing] - b[timing] || a.total - b.total)
+    .sort(([, a], [, b]) => a.visit - b.visit || a.total - b.total)
     .map(([name, r], i) =>
       '<button data-mode="' + name + '" aria-pressed="' + (mode === name) + '">' +
       '<span class="rank">' + (i + 1) + '</span><span>' + r.title +
       '<small>' + km(r.total) + ' · ' + placeCount(r.stops.length) + '</small></span>' +
-      '<b>' + minutesText(r[timing]) + '</b></button>').join('');
-  byId('modes').scrollTop = 0;
+      '<b>' + minutesText(r.visit) + '</b></button>').join('');
 }
 byId('choose').onclick = () => {
   catalog.showModal();
@@ -500,11 +495,10 @@ byId('choose').onclick = () => {
 catalog.onclick = e => {
   const button = e.target.closest('button');
   if (!button) return;
-  if (button.dataset.time) return listWalks(button.dataset.time);
   catalog.close();
   if (button.dataset.mode && button.dataset.mode !== mode) switchMode(button.dataset.mode);
 };
-listWalks('visit');
+listWalks();
 
 const normalize = text => text.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
 // Accept Latin lookalikes only in marker numbers.

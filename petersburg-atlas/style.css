@@ -193,19 +193,16 @@ main.expanded {grid-template:100% / 100%}
 #choose,.listen {display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;font-size:15px;border-radius:9px;padding:9px 15px}
 #choose {background:var(--paper);flex:none;color:var(--ink)}
 #choose:hover,.listen:hover {background:#deeee9}
-#choose span {font-size:17px;line-height:1;transform:translateY(-2px)}
+#choose .chevron {width:18px;height:18px;stroke-width:2.8}
 dialog {color:var(--ink);background:var(--paper);padding:0;border:0;border-radius:16px;box-shadow:0 15px 75px #001a2070}
 dialog::backdrop {background:#05232cc2}
-.close {display:grid;place-items:center;font-size:26px;width:38px;height:38px;background:#edf4ef;color:var(--teal);border-radius:50%;line-height:1}
+.close {display:grid;place-items:center;width:38px;height:38px;background:#edf4ef;color:var(--teal);border-radius:50%}
+.close svg {width:20px;height:20px;stroke-width:2.4}
 #catalog {width:min(540px,95vw);height:min(790px,92dvh);max-height:95dvh;overflow:hidden}
 #catalog[open] {display:flex;flex-direction:column}
-.catalog-head {padding:22px 24px 13px;border-bottom:1px solid var(--line)}
-.catalog-head .close {float:right}
-.catalog-head h2 {font-size:30px;padding:3px 0 12px}
-.timing {display:flex;gap:3px;padding:3px;background:#edf4ef;border-radius:10px;margin:5px 0 10px}
-.timing button {flex:1;border-radius:8px;font-weight:600;font-size:14px;padding:8px 0}
-.timing [aria-pressed=true] {background:var(--teal);color:white}
-#estimate {font-size:14px;margin:0;color:var(--quiet)}
+.catalog-head {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:22px 24px 13px;border-bottom:1px solid var(--line)}
+.catalog-head h2 {font-size:30px}
+#estimate {grid-column:1/-1;font-size:14px;margin:0;color:var(--quiet)}
 #modes {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #modes button {width:100%;display:grid;grid-template-columns:29px 1fr auto;gap:13px;align-items:center;padding:14px 22px;text-align:left;font-size:16px;font-weight:650;line-height:1.3;border-bottom:1px solid var(--line)}
 #modes button:hover {background:#f3f6f4}
@@ -242,7 +239,7 @@ dialog::backdrop {background:#05232cc2}
   #choose svg {width:18px;height:18px}
 }
 @media(max-width:490px) {
-  .brand svg,#choose svg {display:none}
+  .brand svg,#choose svg:first-child {display:none}
   h1 {font-size:19px}
   #choose {font-size:13px;padding:10px 9px}
   #catalog {max-width:96vw}
@@ -250,7 +247,7 @@ dialog::backdrop {background:#05232cc2}
   #modes b {font-size:13px}
   .rank {font-size:12px;width:23px;height:23px}
   .catalog-head {padding:12px}
-  .catalog-head h2 {font-size:23px;padding-bottom:8px}
+  .catalog-head h2 {font-size:23px}
   .catalog-head .close {width:32px;height:32px}
   #estimate {font-size:13px}
   .preview img {height:155px}
@@ -258,8 +255,7 @@ dialog::backdrop {background:#05232cc2}
 @media(max-height:420px) {
   header {min-height:44px;padding-block:3px}
   .catalog-head {padding:6px 12px}
-  .catalog-head h2 {font-size:21px;padding:4px 0}
-  .timing {margin:5px 0;width:calc(100% - 44px)}
+  .catalog-head h2 {font-size:21px}
   #estimate {font-size:12px}
   #photo-body img {max-height:60dvh}
 }
