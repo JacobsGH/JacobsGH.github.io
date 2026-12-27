@@ -7,14 +7,14 @@
   <title>Петербург пешком — 32 маршрута по времени и расстоянию</title>
   <meta name="description" content="32 маршрута для самостоятельных прогулок по Петербургу. Сравните время в пути, расстояния и остановки. Откройте карту бесплатно и без рекламы.">
   <link rel="canonical" href="https://peterburg-peshkom.ru/petersburg-atlas/marshrut.html">
-  <link rel="stylesheet" href="fonts/neva.css">
+  <link rel="stylesheet" href="fonts/tuffy.css">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: #fffefb;
       color: #163741;
-      font: 1rem/1.6 "Neva Passage", system-ui, sans-serif;
+      font: 1.08rem/1.52 Tuffy, system-ui, sans-serif;
     }
     .wrap { width: min(46rem, calc(100% - 2.5rem)); margin-inline: auto; }
     header { padding-block: .85rem; background: #102f38; color: #fffefa; }
@@ -33,6 +33,10 @@
     .walks p { margin-bottom: 0; }
     details { margin-top: .65rem; }
     summary { cursor:pointer; width:fit-content; color:#006b61; font-weight:700; padding-block:.35rem; }
+    summary {display:flex;align-items:center;gap:.65rem;list-style:none}
+    summary::-webkit-details-marker {display:none}
+    summary::before {content:"";display:block;width:.48rem;height:.48rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+    details[open] summary::before {transform:rotate(45deg) translateY(-.15rem)}
     summary:focus-visible { outline:2px solid #a9640b; outline-offset:2px; }
     .stops { padding: .35rem .9rem; margin-top:.3rem; background:#f1f6f4; border-radius:.8rem; }
     .stops a { display:grid; grid-template-columns:2.4em minmax(0,1fr); align-items:center; min-height:44px;

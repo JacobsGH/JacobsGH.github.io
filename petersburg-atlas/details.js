@@ -26,6 +26,8 @@ const lightbox = document.getElementById('lightbox');
 const photoBody = document.getElementById('photo-body');
 let album = [];
 let slide = 0;
+document.getElementById('photo-prev').innerHTML = glyph('previous');
+document.getElementById('photo-next').innerHTML = glyph('next');
 lightbox.querySelector('.close').onclick = () => lightbox.close();
 lightbox.addEventListener('close', () => {
   if (lightbox.open) return;
@@ -55,7 +57,7 @@ function showPhoto(index) {
   const credit = document.createElement('small');
   const link = document.createElement('a');
   link.href = 'https://commons.wikimedia.org/?curid=' + photo.id;
-  link.textContent = 'Wikimedia Commons ↗';
+  link.innerHTML = 'Wikimedia Commons' + glyph('launch');
   link.target = '_blank';
   link.rel = 'noopener';
   credit.append([photo.author, photo.period].filter(Boolean).join(' · ') + ' · ', link, ' · ');
@@ -114,6 +116,7 @@ function gallery(items) {
     };
     const caption = document.createElement('span');
     caption.textContent = photo.related ? 'По теме' : photo.period || 'Увеличить';
+    caption.insertAdjacentHTML('afterbegin', glyph('focus'));
     open.append(img, caption);
     open.onclick = () => {
       album = items;
@@ -140,7 +143,7 @@ function stopReading() {
 function readAloud(button, p) {
   if (speaking) {
     stopReading();
-    button.textContent = 'Слушать рассказ';
+    button.innerHTML = glyph('listen') + 'Слушать рассказ';
     return;
   }
   const synth = window.speechSynthesis;
@@ -149,7 +152,7 @@ function readAloud(button, p) {
   function next() {
     if (!paragraphs.length) {
       speaking = null;
-      button.textContent = 'Слушать рассказ';
+      button.innerHTML = glyph('listen') + 'Слушать рассказ';
       return;
     }
     const part = new SpeechSynthesisUtterance(paragraphs.shift());
@@ -165,7 +168,7 @@ function readAloud(button, p) {
     speaking = part;
     synth.speak(part);
   }
-  button.textContent = 'Остановить озвучку';
+  button.innerHTML = glyph('stop') + 'Остановить озвучку';
   next();
 }
 
@@ -213,7 +216,7 @@ function addGuide(p) {
     site.href = info.site;
     site.target = '_blank';
     site.rel = 'noopener';
-    site.textContent = 'Официальный сайт ↗';
+    site.innerHTML = 'Официальный сайт' + glyph('launch');
     below.append(site);
   }
   if (below.hasChildNodes()) facts.after(below);
@@ -221,7 +224,7 @@ function addGuide(p) {
   if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
     const listen = document.createElement('button');
     listen.className = 'listen';
-    listen.textContent = 'Слушать рассказ';
+    listen.innerHTML = glyph('listen') + 'Слушать рассказ';
     listen.onclick = () => readAloud(listen, p);
     article.querySelector('.story-block').before(listen);
   }

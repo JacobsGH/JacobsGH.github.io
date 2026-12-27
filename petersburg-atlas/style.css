@@ -5,7 +5,7 @@
   --gold:#ffcd7a;
   --paper:#fffefb;
   --line:#dde5e2;
-  font:16px/1.48 "Neva Passage",system-ui,sans-serif;
+  font:16px/1.48 Tuffy,system-ui,sans-serif;
   color:var(--ink);
   background:var(--paper);
 }
@@ -23,7 +23,7 @@ header {justify-content:space-between;gap:14px;padding:10px 24px;background:#102
 .brand svg {width:60px;height:50px}
 .brand svg,.eyebrow {color:var(--gold)}
 .eyebrow {font-size:10px;letter-spacing:.17em;font-weight:650;text-transform:uppercase;margin:0 0 4px 2px}
-h1,h2 {margin:0;font-family:"Neva Passage",system-ui,sans-serif;line-height:1.09;letter-spacing:-.025em}
+h1,h2 {margin:0;font-family:Tuffy,system-ui,sans-serif;line-height:1.09;letter-spacing:-.025em}
 h1 {font-size:clamp(24px,2.2vw,32px);font-weight:500}
 main {flex:1;min-height:0;display:grid;grid-template-columns:1fr clamp(380px,32vw,500px);grid-template-rows:100%}
 .canvas {position:relative;isolation:isolate;min-width:0}
@@ -66,7 +66,6 @@ h2 {font-size:clamp(28px,2.2vw,36px);text-wrap:balance}
 .row {width:100%;padding:13px 24px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;text-align:left;font-weight:650;line-height:1.3;border-top:1px solid var(--line)}
 .row:hover,#home:hover,nav button:hover,.tools button:hover {background:#e6efeb}
 .row small {margin-top:4px;color:var(--quiet);display:block;font-size:13px;font-weight:450}
-.row i {font-size:24px;font-weight:400;font-style:normal;color:#67817f}
 .num {width:32px;height:32px;font-size:14px}
 .foot {border-top:1px solid var(--line);background:#f4f6f3}
 .back {display:block;text-align:left;font-size:14px;line-height:1.45;color:var(--teal);font-weight:600;margin-bottom:18px}
@@ -91,7 +90,6 @@ nav {padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px s
 nav button {font-size:15px;font-weight:650;flex:auto}
 nav .primary {background:var(--teal);color:white;flex-grow:2}
 nav .primary:hover {background:#00584f}
-nav .primary span {margin-left:10px}
 @media(max-width:1000px){
   header {padding:7px 16px}
   .brand {gap:11px}
@@ -143,7 +141,6 @@ nav .primary span {margin-left:10px}
 .tools {display:flex;gap:7px}
 #expand {padding:0 10px}
 #expand[aria-pressed=true] {background:var(--ink);color:white}
-#expand[aria-pressed=true] svg {transform:rotate(90deg)}
 main.expanded {grid-template:100% / 100%}
 .expanded aside {display:none}
 .hint button {display:block;margin-top:6px;padding:4px 0;text-align:left;color:var(--teal);font-weight:650}
@@ -218,7 +215,6 @@ dialog::backdrop {background:#05232cc2}
 .preview img {width:100%;height:clamp(145px,19vh,235px);display:block;object-fit:cover}
 .preview img.portrait {object-fit:contain;background:#102f38}
 .preview span {position:absolute;bottom:7px;right:7px;border-radius:6px;background:#072d39db;color:white;padding:3px 7px;font-size:12px}
-.preview span::before {content:"⤢ ";font-size:15px}
 #lightbox {width:fit-content;max-width:96vw;max-height:96dvh;background:#102f38;color:var(--paper)}
 #lightbox .close {position:absolute;top:12px;right:12px;box-shadow:0 1px 9px #0003}
 #photo-body {width:min(94vw,980px)}
@@ -407,4 +403,87 @@ article .meta {display:inline-block;font-weight:700;font-size:13px;color:var(--t
 }
 @media(min-width:760px) {
   .facts {font-size:15px}
+}
+/* Визуальные элементы используют цвет и масштаб соседнего текста. */
+.glyph {
+  width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:middle;
+  stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.85;
+  fill:none;pointer-events:none
+}
+.glyph-launch {width:.92em;height:.92em;margin-left:.34em;vertical-align:-.1em}
+.glyph-focus {width:15px;height:15px}
+.glyph-directions {transform:rotate(36deg)}
+.leaflet-control-zoom .glyph {width:19px;height:19px}
+.leaflet-control-zoom a {display:grid;place-items:center;color:var(--ink)}
+.leaflet-control-zoom a span {display:grid;place-items:center}
+.row>.glyph {color:#63807f;width:17px;height:17px}
+#photo-controls button {display:grid;place-items:center;width:44px;border-radius:50%;background:#ffffff16}
+#photo-controls .glyph {width:22px;height:22px}
+#photo-controls span {font-variant-numeric:tabular-nums}
+.preview span {display:flex;align-items:center;gap:6px;border:1px solid #ffffff29;
+  line-height:1.2;padding:5px 8px;font-size:13px;border-radius:7px}
+#photo-body small {line-height:1.45}
+nav button,.back,.hint button,#filter-toggle {display:flex;align-items:center;gap:7px;line-height:1.2}
+nav button,#filter-toggle {justify-content:center}
+nav button {min-width:0;min-height:44px;height:auto;padding:8px 10px;font-size:16px}
+nav .glyph,.discover .glyph,.listen .glyph {width:19px;height:19px}
+.hint .glyph,.back .glyph {width:17px;height:17px}
+#filter-toggle .glyph {width:18px;height:18px}
+.membership span:last-child {display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:#e6f3ed}
+.membership .glyph {width:17px;height:17px}
+.membership[aria-current] span:last-child {background:var(--teal);color:white}
+.icon-tile {background:#eef2ec;background:color-mix(in srgb,var(--color) 9%,var(--paper))}
+.icon-tile .glyph {width:26px;height:26px;stroke-width:1.5}
+#expand[aria-pressed=true] svg {transform:none}
+#expand[aria-pressed=true] .expand-shape,#expand[aria-pressed=false] .collapse-shape {display:none}
+.brand h1 {letter-spacing:-.01em}
+.eyebrow {font-size:11px;letter-spacing:.16em}
+body {font-size:17px;line-height:1.5}
+h2 {font-size:clamp(28px,2.2vw,35px);letter-spacing:-.012em}
+.row {font-size:17px;line-height:1.26}
+.row small,#modes small,.membership small {font-size:14px;letter-spacing:.005em}
+.atlas-row img,.icon-tile {border-radius:10px}
+.guide-note,.facts,.intro p,.foot,.cap,.links small {font-size:15px}
+.story-block h3,.members h3 {font-size:19px;font-weight:700}
+.story-block p {line-height:1.56}
+.facts th {font-size:.96em}
+.guide-note,.intro p {line-height:1.44}
+.source {font-size:14px;line-height:1.45}
+.cap b,.num,.rank,.stats {font-variant-numeric:tabular-nums}
+.membership,#modes button {font-size:16px}
+.preview:focus-visible {outline-color:var(--gold)}
+#photo-body h3 {font-weight:700}
+#walk-filter,input {letter-spacing:.005em}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .row,.membership,.preview img,nav button,.discover,#choose,#all-places {transition:background-color .16s,color .16s,transform .2s}
+ .preview:hover img {transform:scale(1.025)}
+ .row:hover>.glyph {color:var(--teal)}
+}
+@media(max-width:760px) {
+ body {font-size:16px}
+ article h2,.intro h2 {font-size:26px}
+ .intro p,.cap,.guide-note,.facts {font-size:14px}
+ .row,.membership {font-size:16px}
+ .story-block h3,.members h3 {font-size:18px}
+ .back {font-size:14px}
+ #modes button {font-size:15px}
+ nav button {font-size:15px;padding:6px 8px;gap:6px}
+}
+@media(max-width:360px),(max-height:480px) {
+ nav button {font-size:14px;padding:6px 5px;min-height:38px;gap:4px}
+ nav .glyph,.discover .glyph {width:16px;height:16px}
+ #filter-toggle {font-size:13px;gap:4px}
+ .row {font-size:15px}
+ .membership span:last-child {width:25px;height:25px}
+ .membership small,.row small,#modes small {font-size:13px}
+ #panel .membership {font-size:14px}
+ #modes button {font-size:14px}
+ .facts {font-size:14px}
+ .story-block {margin-top:14px;padding-top:12px}
+}
+@media(max-height:430px) and (max-width:600px) {
+ nav button {font-size:13px}
+ nav .glyph {width:14px;height:14px}
+ #panel h2 {font-size:22px}
+ .membership {padding:8px}
 }

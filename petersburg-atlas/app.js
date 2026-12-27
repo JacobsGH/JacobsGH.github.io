@@ -24,7 +24,7 @@ function minutesText(minutes) {
   return [hours && hours + ' ч', rest && rest + ' мин'].filter(Boolean).join(' ') || '0 мин';
 }
 const duration = meters => minutesText(Math.round(meters / 75));
-const external = (url, label) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>';
+const external = (url, label) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + glyph('launch') + '</a>';
 
 // Один переход встречается в нескольких прогулках. Измеряем его один раз
 // по всем точкам пешеходной линии, сохраняя разные варианты подхода (суффикс s).
@@ -117,7 +117,8 @@ const map = L.map('map', {
   attributionControl: false, keyboard: true
 });
 L.control.attribution({prefix: false}).addTo(map);
-L.control.zoom({position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить'}).addTo(map);
+L.control.zoom({position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить',
+  zoomInText: glyph('plus'), zoomOutText: glyph('minus')}).addTo(map);
 L.control.scale({imperial: false, maxWidth: 95}).addTo(map);
 const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19, keepBuffer: 2, updateWhenIdle: true, crossOrigin: 'anonymous',
@@ -223,7 +224,7 @@ function drawMarkers() {
     const title = many ? 'Приблизить группу · ' + placeCount(ids.length) :
       overview ? first.name : first.label + '. ' + first.name;
     const color = overview ? placeColors[first.category] : route.stages[first.group].color;
-    const label = many ? (overview ? ids.length : '×' + ids.length) : overview ?
+    const label = many ? String(ids.length) : overview ?
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13Z" fill="currentColor"/><circle cx="12" cy="9" r="3" fill="var(--color)"/></svg>' : first.label;
     const css = 'pin' + (overview ? ' atlas-pin' : '') + (optional ? ' nearby' : '') + (many ? ' cluster' : '') + (active ? ' active' : '') + (muted ? ' muted' : '');
     const icon = L.divIcon({
@@ -314,13 +315,13 @@ function showHome() {
   const list = route.stages.length === 1 ? route.stops.map((_, i) => row(i)).join('') : route.stages.map((s, i) =>
     '<button class="row" data-stage="' + i + '" style="--color:' + s.color + '">' +
       '<span class="num">' + (i + 1) + '</span><span>' + s.name +
-      '<small>№ ' + (s.start + 1) + '–' + (s.end + 1) + ' · ' + km(s.meters) + '</small></span><i>›</i></button>'
+      '<small>№ ' + (s.start + 1) + '–' + (s.end + 1) + ' · ' + km(s.meters) + '</small></span>' + glyph('next') + '</button>'
   ).join('');
   render('<div class="intro"><h2>Маршрут прогулки</h2>' + stats(route.stops.length, route.total) +
     '<p>Время указано без остановок. С осмотром около <strong>' + minutesText(route.visit) + '</strong>.</p>' +
     '<p>' + route.summary + '</p>' +
     (extras ? '<button class="discover" data-directory>Ещё ' + placeCount(extras) +
-      ' рядом с маршрутом <span>→</span></button>' : '') + '</div>' +
+      ' рядом с маршрутом' + glyph('nearby') + '</button>' : '') + '</div>' +
     list + '<div class="foot">' + routeDescription +
     '<p>Время рассчитано при скорости 4,5 км/ч. На остановках учтён короткий осмотр с улицы. Время в музеях и заходы к местам рядом добавьте отдельно.</p>' +
     '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения.</p>' +
@@ -328,7 +329,7 @@ function showHome() {
     '<br>Данные © ' + external('https://www.openstreetmap.org/copyright', 'OpenStreetMap, ODbL') +
     ' · ' + external('https://www.openstreetmap.org/fixthemap', 'Исправить карту') +
     ' · ' + external('https://leafletjs.com/', 'Leaflet') + '</div>',
-    '<button class="primary" data-index="0">Начать прогулку <span>→</span></button>');
+    '<button class="primary" data-index="0">' + glyph('start') + 'Начать прогулку</button>');
   fit(route.stages.flatMap(s => s.path));
   drawMarkers();
 }
@@ -340,16 +341,16 @@ function row(i, other = null) {
     'style="--color:' + r.stages[p.group].color + '"><span class="num">' + (i + 1) +
     '</span><span>' + p.name + '<small>' + (other ? r.title : km(p.at) + ' от старта') +
     (p.nearby.length ? ' · Рядом ещё ' + p.nearby.length : '') +
-    '</small></span><i>›</i></button>';
+    '</small></span>' + glyph('next') + '</button>';
 }
 function showStage(j) {
   setView(-1, j);
   const s = route.stages[j];
-  let html = '<div class="intro"><button class="back" data-home>← Весь маршрут</button>' +
+  let html = '<div class="intro"><button class="back" data-home>' + glyph('back') + 'Весь маршрут</button>' +
     '<h2>' + s.name + '</h2>' + stats(s.end - s.start + 1, s.meters) + '</div>';
   for (let i = s.start; i <= s.end; i++) html += row(i);
-  render(html, '<button data-index="' + s.start + '" class="primary">К началу участка →</button>' +
-    (j < route.stages.length - 1 ? '<button data-stage="' + (j + 1) + '">Дальше →</button>' : ''));
+  render(html, '<button data-index="' + s.start + '" class="primary">' + glyph('start') + 'К началу участка</button>' +
+    (j < route.stages.length - 1 ? '<button data-stage="' + (j + 1) + '">Дальше' + glyph('next') + '</button>' : ''));
   fit(s.path);
   drawMarkers();
 }
@@ -361,8 +362,8 @@ function showDirectory() {
   const rows = route.stops.map((stop, i) => stop.nearby.length ?
     '<button class="row" data-area="' + i + '" style="--color:' + route.stages[stop.group].color + '">' +
       '<span class="num">' + stop.label + '</span><span>' + stop.name +
-      '<small>' + placeCount(stop.nearby.length) + ' рядом</small></span><i>›</i></button>' : '').join('');
-  render('<div class="intro"><button class="back" data-home>← Весь маршрут</button>' +
+      '<small>' + placeCount(stop.nearby.length) + ' рядом</small></span>' + glyph('next') + '</button>' : '').join('');
+  render('<div class="intro"><button class="back" data-home>' + glyph('back') + 'Весь маршрут</button>' +
     '<h2>Рядом с маршрутом</h2><p>Выберите остановку. На карте появятся метки с буквами. ' +
     'Заходы к ним по желанию, в километраж и время прогулки они не входят.</p></div>' + rows,
     '<button class="primary" data-home>К маршруту</button>');
@@ -373,7 +374,7 @@ function nearbyRow(p, other = null) {
   return '<button class="row" data-index="' + p.parent + '" data-nearby="' + p.offset +
     '" ' + (other ? 'data-walk="' + other + '" ' : '') + 'style="--color:' + r.stages[p.group].color + '"><span class="num nearby">' + p.label +
     '</span><span>' + p.name + '<small>' + (other ? r.title : walk(p.distance) + ' по прямой от № ' + stop.label) +
-    '</small></span><i>›</i></button>';
+    '</small></span>' + glyph('next') + '</button>';
 }
 function fitArea() {
   const stop = route.stops[selected];
@@ -383,12 +384,12 @@ function showArea(i) {
   setView(i);
   browsingArea = true;
   const stop = route.stops[i];
-  render('<div class="intro"><button class="back" data-directory>← Все подборки</button>' +
+  render('<div class="intro"><button class="back" data-directory>' + glyph('back') + 'Все подборки</button>' +
     '<h2>' + stop.name + '</h2><p>' + placeCount(stop.nearby.length) + ' рядом с № ' + stop.label +
     '. Расстояния от метки по прямой. Дополнительные переходы в длину маршрута не входят.</p></div>' +
     stop.nearby.map(pin => nearbyRow(pin)).join(''),
-    '<button data-index="' + i + '">← К № ' + stop.label + '</button>' +
-    '<button class="primary" data-index="' + i + '" data-nearby="0">Смотреть по порядку →</button>');
+    '<button data-index="' + i + '">' + glyph('back') + 'К № ' + stop.label + '</button>' +
+    '<button class="primary" data-index="' + i + '" data-nearby="0">' + glyph('walk') + 'Смотреть по порядку</button>');
   fitArea();
   drawMarkers();
 }
@@ -442,11 +443,11 @@ function walkingLink(from, to, label) {
 }
 function nearbyActions(i, j) {
   const stop = route.stops[i];
-  const previous = j ? '<button data-index="' + i + '" data-nearby="' + (j - 1) + '">← Назад</button>' :
-    '<button data-area="' + i + '">← К списку</button>';
+  const previous = j ? '<button data-index="' + i + '" data-nearby="' + (j - 1) + '">' + glyph('previous') + 'Назад</button>' :
+    '<button data-area="' + i + '">' + glyph('back') + 'К списку</button>';
   const next = stop.nearby[j + 1];
   return previous + '<button class="primary" data-index="' + i + '"' +
-    (next ? ' data-nearby="' + (j + 1) + '">Далее · ' + next.label + ' →' : '>К маршруту · № ' + stop.label) +
+    (next ? ' data-nearby="' + (j + 1) + '">Далее · ' + next.label + glyph('next') : '>' + glyph('route') + 'К маршруту · № ' + stop.label) +
     '</button>';
 }
 function showPlace(i, j = -1) {
@@ -467,39 +468,39 @@ function showPlace(i, j = -1) {
     back = '';
     cap = '';
     hint = links = '';
-    buttons = '<button data-atlas-back>← К списку</button>' +
-      '<button class="primary" data-members>Маршруты · ' + atlas.links.get(p.key).length + '</button>';
+    buttons = '<button data-atlas-back>' + glyph('back') + 'К списку</button>' +
+      '<button class="primary" data-members>' + glyph('route') + 'Маршруты · ' + atlas.links.get(p.key).length + '</button>';
   } else if (j >= 0) {
-    back = '<button class="back" data-area="' + i + '">← Рядом · ' + stop.name + '</button>';
+    back = '<button class="back" data-area="' + i + '">' + glyph('back') + 'Рядом · ' + stop.name + '</button>';
     cap = '<b>' + p.label + '</b> · ' + walk(p.distance) + ' по прямой от № ' + stop.label;
-    hint = p.note + '<button data-index="' + i + '">К остановке № ' + stop.label + ' →</button>';
+    hint = p.note + '<button data-index="' + i + '">К остановке № ' + stop.label + glyph('locate') + '</button>';
     links = walkingLink(stop, p, 'Пешком от № ' + stop.label) +
       (j ? walkingLink(stop.nearby[j - 1], p, 'Пешком от ' + stop.nearby[j - 1].label) : '') +
       '<small>Дополнительный путь не входит в километраж. Учитывайте входы и часы работы.</small>';
     buttons = nearbyActions(i, j);
   } else {
-    back = route.stages.length === 1 ? '<button class="back" data-home>← Все остановки</button>' :
-      '<button class="back" data-stage="' + p.group + '">← Участок ' + (p.group + 1) + ' · ' + s.name + '</button>';
+    back = route.stages.length === 1 ? '<button class="back" data-home>' + glyph('back') + 'Все остановки</button>' :
+      '<button class="back" data-stage="' + p.group + '">' + glyph('back') + 'Участок ' + (p.group + 1) + ' · ' + s.name + '</button>';
     cap = '<b>№ ' + (i + 1) + ' из ' + route.stops.length + '</b> · ' + km(p.at) + ' от старта';
     const key = routes[mode][i];
     const note = !next ? route.finish || p.note :
       (i === 0 && route.start) || directions[key] || (routes.short.includes(key) && p.shortNote) || p.note;
     hint = note +
       (next ? '<button data-leg aria-pressed="false">Показать путь до № ' + (i + 2) + ' · ' +
-        walk(p.leg) + ' →</button>' : '');
+        walk(p.leg) + glyph('directions') + '</button>' : '');
     links = next ? accessLink(key) + walkingLink(p, next, 'Пешком до № ' + (i + 2) + ' · ' + walk(p.leg)) +
       '<small>Внешний навигатор может выбрать другой путь.</small>' : '';
-    buttons = (i ? '<button data-index="' + (i - 1) + '">← Назад</button>' : '') +
-      '<button class="primary" ' + (next ? 'data-index="' + (i + 1) + '">Далее · ' + walk(p.leg) + ' →' :
-        'data-home>Завершить прогулку') + '</button>';
+    buttons = (i ? '<button data-index="' + (i - 1) + '">' + glyph('previous') + 'Назад</button>' : '') +
+      '<button class="primary" ' + (next ? 'data-index="' + (i + 1) + '">Далее · ' + walk(p.leg) + glyph('next') :
+        'data-home>' + glyph('finish') + 'Завершить прогулку') + '</button>';
   }
   let nearby = '';
   if (!overview && p.nearby?.length) {
     nearby = '<button class="discover" data-area="' + i + '">Рядом · ' +
-      placeCount(p.nearby.length) + ' <span>→</span></button>';
+      placeCount(p.nearby.length) + glyph('nearby') + '</button>';
   } else if (p.nextArea && next?.nearby.length) {
     nearby = '<button class="discover" data-area="' + (i + 1) + '">' + p.nextArea +
-      ' · ' + placeCount(next.nearby.length) + ' <span>→</span></button>';
+      ' · ' + placeCount(next.nearby.length) + glyph('nearby') + '</button>';
   }
   render('<article style="--color:' + s.color + '">' + back + (cap ? '<div class="cap">' + cap + '</div>' : '') +
     '<h2>' + p.name.replace('Ф. М. ', 'Ф. М. ') + '</h2><div class="meta">' +
@@ -632,15 +633,15 @@ function showAtlas(restore = false) {
   // полный набор снимков понадобится только после открытия карточки.
   const rows = filtered.map(p => {
     const photo = p.cover;
-    const icon = photo ? '<img loading="lazy" decoding="async" width="60" height="52" alt="" src="list/' + photo.id + '.webp">' :
-      '<span class="icon-tile" aria-hidden="true">◆</span>';
+    const cover = photo ? '<img loading="lazy" decoding="async" width="60" height="52" alt="" src="list/' + photo.id + '.webp">' :
+      '<span class="icon-tile" aria-hidden="true">' + placeGlyph(p.category) + '</span>';
     return '<button class="row atlas-row" data-index="' + p.atlasIndex + '" style="--color:' + placeColors[p.category] +
-      '">' + icon + '<span>' + p.name + '<small>' + p.kind + ' · ' + guide[p.key].minutes + ' мин</small></span><i>›</i></button>';
+      '">' + cover + '<span>' + p.name + '<small>' + p.kind + ' · ' + guide[p.key].minutes + ' мин</small></span>' + glyph('next') + '</button>';
   }).join('');
   const reset = '<button class="clear-places" data-home>Сбросить поиск и категорию</button>';
   render((rows || '<div class="intro">Мест по этому запросу нет.</div>') +
     (category || normalize(term) ? reset : '') +
-    '<div class="foot">' + routeDescription + '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Исправить карту ↗</a></div>');
+    '<div class="foot">' + routeDescription + '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Исправить карту' + glyph('launch') + '</a></div>');
   if (prev) {
     map.setView(prev.centre, prev.zoom, {animate:false});
     panel.scrollTop = prev.top;
@@ -718,7 +719,7 @@ function filterWalks() {
   }
   byId('found').textContent = count + ' из ' + sorted.length;
   const n = filterFields.filter(el => el.value).length;
-  byId('filter-toggle').textContent = n ? 'Фильтры · ' + n : 'Фильтры';
+  byId('filter-toggle').innerHTML = glyph('sliders') + (n ? 'Фильтры · ' + n : 'Фильтры');
   byId('filter-reset').disabled = !n && !walkFilter.value;
   byId('no-walks').hidden = count > 0;
   modes.scrollTop = 0;
@@ -804,8 +805,8 @@ document.querySelector('aside').addEventListener('click', e => {
   if ('leg' in data) {
     preview = !preview;
     button.setAttribute('aria-pressed', preview);
-    button.textContent = preview ? 'Вернуться к точке' :
-      'Показать путь до № ' + (selected + 2) + ' · ' + walk(route.stops[selected].leg) + ' →';
+    button.innerHTML = preview ? glyph('locate') + 'Вернуться к точке' :
+      'Показать путь до № ' + (selected + 2) + ' · ' + walk(route.stops[selected].leg) + glyph('directions');
     if (preview) fit(tracks[routes[mode][selected]], 19);
     else focusPlace(currentPlace());
     drawLines();

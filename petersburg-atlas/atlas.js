@@ -97,7 +97,7 @@ function memberships(key) {
     return '<button class="membership" data-jump="' + name + '" data-index="' + index +
       '" data-nearby="' + near + '"' + (mode === name ? ' aria-current="true"' : '') +
       '><span>' + r.title + '<small>' + status + ' · ' + km(r.total) + ' · ' +
-      minutesText(r.visit) + '</small></span><span>' + (name === mode ? '✓' : '→') + '</span></button>';
+      minutesText(r.visit) + '</small></span><span>' + glyph(name === mode ? 'check' : 'route') + '</span></button>';
   });
   return '<section class="members" id="members"><h3>Маршруты с этим местом <b>' + rows.length +
     '</b></h3>' + rows.join('') + '</section>';

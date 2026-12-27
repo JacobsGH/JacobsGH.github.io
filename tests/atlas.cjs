@@ -79,6 +79,7 @@ async function checkCards(page, name, stops, sections, length) {
           check(line[0].join() === p.point.join() && line.at(-1).join() === next.point.join(), 'gap ' + p.label);
           check(walks[0].searchParams.get('rtext') === p.point.join() + '~' + next.point.join(), 'leg ' + p.label);
           panel.querySelector('[data-leg]').click();
+          check(panel.querySelector('[data-leg] .glyph-locate'), 'leg icon ' + p.label);
           check(preview && line.every(pt => map.getBounds().contains(pt)), 'preview ' + p.label);
           check(unobstructed(p.point) && unobstructed(next.point), 'covered leg ' + p.label);
           panel.querySelector('[data-leg]').click();
@@ -119,6 +120,10 @@ async function checkWalks(page) {
   assert.match(await page.locator('#photo-body a').getAttribute('href'), /^https:\/\/commons\.wikimedia\.org\/\?curid=\d+$/);
   const original = await page.locator('#lightbox img').getAttribute('src');
   assert.match(await page.locator('.preview img').first().getAttribute('src'), /^thumbs\//);
+  for (const control of ['#photo-next', '#photo-prev']) {
+    assert.equal(await page.locator(control + ' svg[aria-hidden=true]').count(), 1);
+    assert.ok(await page.locator(control).getAttribute('aria-label'));
+  }
   await page.click('#photo-next');
   await page.locator('#lightbox img').evaluate(img => img.decode());
   assert.notEqual(await page.locator('#lightbox img').getAttribute('src'), original);
@@ -149,6 +154,7 @@ async function checkWalks(page) {
       switchMode(name);
       actions.querySelector('.primary').click();
       for (const [i, stop] of variant.stops.entries()) {
+        if (/[←→↗↘⤢✓◆›]/.test(actions.textContent + panel.textContent)) problems.push('text icon ' + name);
         if (currentPlace() !== stop || !panel.querySelector('.facts')) problems.push(name + ' at ' + i);
         if (stop.id >= 92) {
           const key = String(stop.id);
@@ -173,10 +179,12 @@ async function checkWalks(page) {
     for (const id of ids) {
       const [main, number] = id.split('.');
       const card = number ? places[main].nearby[Number(number) - 1] : places[main];
-      if (!card.photoStory || !photos[id]?.length) problems.push('missing photo story ' + id);
+      if (!card.photoStory || !(photos[id]?.length >= 2)) problems.push('missing photo story ' + id);
       if (new Set(photos[id].map(p => p.id)).size !== photos[id].length) problems.push('duplicate ' + id);
     }
     const pictures = Object.values(photos).flat();
+    for (const p of pictures) if (!p.id || !p.author || !p.caption) problems.push('photo metadata');
+    if (document.querySelectorAll('.leaflet-control-zoom .glyph').length !== 2) problems.push('zoom icons');
     for (const photo of pictures) {
       if (!['CC0', 'Общественное достояние'].includes(photo.license)) {
         const match = /^CC (BY(?:-SA)?) (\d\.\d)$/.exec(photo.license);
@@ -192,7 +200,7 @@ async function checkWalks(page) {
     return {problems, pictures: pictures.length};
   });
   assert.deepEqual(results.problems, []);
-  assert.equal(results.pictures, 468);
+  assert.equal(results.pictures, 515);
   // Новые файлы допускаются только с пометкой CC0 или Public domain.
   const used = await page.evaluate(() => {
     const list = Object.values(photos).flat();
@@ -207,7 +215,7 @@ async function checkWalks(page) {
   for (const folder of ['photos', 'thumbs']) {
     assert.deepEqual(fs.readdirSync(path.join(atlas, folder)).filter(f => f.endsWith('.webp')).sort(), used.files);
   }
-  assert.equal(used.files.length, 457);
+  assert.equal(used.files.length, 485);
   // Налистывание в обе стороны, закрытие и подпись у сопутствующих кадров.
   await page.goto(url + '?walk=students');
   await page.fill('#query', 'Ботанический сад Петра');
@@ -282,11 +290,16 @@ async function checkWalks(page) {
 
 async function checkOverview(page) {
   const status = await page.evaluate(async () => {
+    // Проверяем фактическую загрузку локальных начертаний, включая кириллицу.
+    for (const weight of [400, 700]) {
+      const faces = await document.fonts.load(weight + ' 16px Tuffy', 'Петербург пешком, Ёжик, № 17');
+      if (!faces.length || !getComputedStyle(document.body).fontFamily.includes('Tuffy')) throw Error('font ' + weight);
+    }
     await document.fonts.ready;
     return [mode, atlas.pins.length, new Set(atlas.pins.map(p => p.key)).size,
       [...document.querySelectorAll('.atlas-pin')].reduce((n, el) => n + Number(el.dataset.places), 0),
       lines.getLayers().length, document.querySelectorAll('.atlas-row').length,
-      [...document.fonts].filter(f => f.family.includes('Neva') && f.status === 'loaded').length];
+      [...document.fonts].filter(f => f.family.includes('Tuffy') && f.status === 'loaded').length];
   });
   assert.deepEqual(status, ['all',212,212,212,0,212,2]);
   // Проверяем сжатые миниатюры списка отдельно от галерей.
@@ -306,6 +319,10 @@ async function checkOverview(page) {
     for (const p of atlas.pins) {
       showPlace(p.atlasIndex);
       const table = panel.querySelector('table.facts');
+      if (/[←→↗↘⤢✓◆›]/.test(document.body.innerText)) issues.push('text symbol ' + p.key);
+      if (!actions.querySelector('[data-members] .glyph-route') || !panel.querySelector('.links .glyph-launch')) issues.push('icons ' + p.key);
+      if (panel.querySelectorAll('.preview').length !== photos[p.key].length) issues.push('gallery ' + p.key);
+      if (!panel.querySelector('.preview .glyph-focus')) issues.push('zoom ' + p.key);
       const actual = [...panel.querySelectorAll('.membership')].map(b =>
         [b.dataset.jump, +b.dataset.index, +b.dataset.nearby].join(':')).sort();
       const expected = [];
