@@ -168,35 +168,55 @@ function readAloud(button, p) {
   next();
 }
 
-function addGuide(p) {
-  const key = p.parent === undefined ? String(p.id) : route.stops[p.parent].id + '.' + (p.offset + 1);
-  const info = guide[key];
-  const article = panel.querySelector('article');
-  const facts = document.createElement('div');
+// Список свойств одинаков для обзора, остановки и места «Рядом».
+// Неизвестные сведения пропускаем. Не всякая дата в путеводителе — год постройки.
+function cardFacts(p, info) {
+  const facts = document.createElement('table');
   facts.className = 'facts';
-  const location = document.createElement('div');
-  location.textContent = info.address;
-  const metro = document.createElement('small');
-  const origin = info.transit || ('Метро «' + info.metro + '»');
-  metro.textContent = origin + ' · Осмотр ≈ ' + info.minutes + ' мин';
-  const feature = document.createElement('div');
-  feature.textContent = info.feature;
-  facts.append(location, metro, feature);
-  if (info.access) {
-    const access = document.createElement('small');
-    access.textContent = accessNotes[info.access];
-    facts.append(access);
-  }
+  facts.setAttribute('aria-label', 'Основные сведения');
+  const row = (label, value) => {
+    if (!value) return;
+    const tr = facts.insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = label;
+    tr.append(th);
+    tr.insertCell().textContent = value;
+  };
+  const building = /собор|палаты|дворец|дом компании|особняк|кирха|мечеть|замок|храм|церковь|павильон|синагога|доходный дом|универмаг/i.test(p.kind);
+  const label = info.date || (building && /^\d{4}–\d{4}$/.test(p.era) ? 'Постройка' : 'Период');
+  if (info.built) row('Постройка', info.built);
+  if (!info.built || info.date) row(label, p.era);
+  row('Перестройка', info.rebuilt);
+  row('Автор', info.author);
+  row('Заказчик', info.patron);
+  row('Владелец', info.owner);
+  row('Особенности', info.feature);
+  row('Адрес', info.address);
+  if (info.transit) row('Ориентир', info.transit);
+  else row('Метро', info.metro);
+  row('Осмотр', '≈ ' + info.minutes + ' мин снаружи');
+  return facts;
+}
+
+function addGuide(p) {
+  const info = guide[p.key];
+  const article = panel.querySelector('article');
+  const facts = cardFacts(p, info);
+  article.querySelector('.meta').after(facts);
+  const below = document.createElement('div');
+  below.className = 'guide-note';
+  if (info.access) below.textContent = accessNotes[info.access];
   if (info.site) {
     const site = document.createElement('a');
     site.href = info.site;
     site.target = '_blank';
     site.rel = 'noopener';
     site.textContent = 'Официальный сайт ↗';
-    facts.append(site);
+    below.append(site);
   }
-  article.querySelector('.meta').after(facts);
-  if (photos[key]) facts.before(gallery(photos[key]));
+  if (below.hasChildNodes()) facts.after(below);
+  if (photos[p.key]) facts.after(gallery(photos[p.key]));
   if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
     const listen = document.createElement('button');
     listen.className = 'listen';

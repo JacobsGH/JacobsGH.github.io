@@ -9,6 +9,7 @@
   <meta name="description" content="Бесплатный путеводитель по Санкт-Петербургу без рекламы. 26 пеших маршрутов по городу и пригородам, истории 191 места и архивные фотографии.">
   <link rel="canonical" href="https://peterburg-peshkom.ru/">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="fonts/neva.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="vendor/leaflet/leaflet.js"></script>
   <script defer src="places.js"></script>
@@ -17,6 +18,7 @@
   <script defer src="guide.js"></script>
   <script defer src="photos.js"></script>
   <script defer src="details.js"></script>
+  <script defer src="atlas.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -25,23 +27,59 @@
       <svg width="70" height="58" viewBox="0 0 76 58" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
         <path d="M2 49h72M7 54h62M10 49V30l8-5 8 5v19m24 0V30l8-5 8 5v19M8 30h20m20 0h20M15 26v-6l3-5 3 5v6m34 0v-6l3-5 3 5v6M18 15v-5m40 5v-5M26 29v-5h24v5M24 24h28M27 24q0-10 11-13 11 3 11 13M34 12V8l4-4 4 4v4M38 1v4m-2-2h4M26 36l12-7 12 7H26m4 1v11m16-11v11m-11 0v-6a3 3 0 016 0v6M15 36v7m6-7v7m34-7v7m6-7v7"/>
       </svg>
-      <div><div class="eyebrow">Петербург пешком</div><h1>От Смольного до Лавры</h1></div>
+      <div><div class="eyebrow">Карта достопримечательностей</div><h1>Петербург пешком</h1></div>
     </div>
+    <div class="switcher">
+    <button id="all-places" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Все места
+    </button>
     <button id="choose" aria-haspopup="dialog" aria-controls="catalog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></svg>
       Маршруты
       <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
     </button>
+    </div>
   </header>
   <dialog id="catalog" aria-labelledby="walk-title">
     <div class="catalog-head">
       <h2 id="walk-title">Выберите прогулку</h2>
-      <button class="close" aria-label="Закрыть выбор маршрута">
+      <button class="close" autofocus aria-label="Закрыть выбор маршрута">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
       </button>
       <p id="estimate">Время включает ходьбу и осмотр с улицы.</p>
     </div>
-    <input id="walk-filter" type="search" placeholder="Район, маршрут или остановка" aria-label="Поиск маршрута" autocomplete="off">
+    <div class="filter-line">
+      <input id="walk-filter" type="search" placeholder="Маршрут или место" aria-label="Поиск маршрута" autocomplete="off">
+      <button id="filter-toggle" aria-expanded="false" aria-controls="options">Фильтры</button>
+    </div>
+    <div id="options" hidden>
+      <label>Эпоха<select id="epoch">
+        <option value="">Любая эпоха</option><option value="old">До 1917 года</option>
+        <option value="soviet">Советский город</option><option value="new">Современный город</option>
+      </select></label>
+      <label>Где гулять<select id="area">
+        <option value="">Весь город</option><option value="centre">Исторический центр</option>
+        <option value="islands">Острова</option><option value="gulf">У залива</option>
+        <option value="north">Север города</option><option value="south">Юг города</option><option value="suburbs">Пригороды</option>
+      </select></label>
+      <label>Длина<select id="length">
+        <option value="">Любая длина</option><option value="brief">Менее 2 км</option>
+        <option value="mid">От 2 до 5 км</option><option value="large">От 5 до 10 км</option><option value="day">От 10 км</option>
+      </select></label>
+      <label>С осмотром<select id="time">
+        <option value="">Любое время</option><option value="60">До 1 часа</option><option value="90">До 1 ч 30 мин</option>
+        <option value="120">До 2 часов</option><option value="180">До 3 часов</option><option value="360">До 6 часов</option>
+      </select></label>
+    </div>
+    <div class="sort-line">
+      <span id="found" aria-live="polite"></span>
+      <select id="order" aria-label="Порядок маршрутов">
+        <option value="">По времени</option><option value="short">Короче сначала</option>
+        <option value="long">Длиннее сначала</option><option value="stops">Больше остановок</option>
+      </select>
+      <button id="filter-reset">Сбросить</button>
+    </div>
     <p id="no-walks" role="status" hidden>Нет прогулок по этому запросу. Попробуйте часть названия.</p>
     <div id="modes"></div>
   </dialog>
@@ -79,9 +117,13 @@
           <input id="query" type="search" placeholder="Поиск по названию или №" aria-label="Поиск места по названию или номеру" autocomplete="off">
         </label>
       </div>
+      <div id="atlas-options">
+        <strong id="place-total" aria-live="polite"></strong>
+        <select id="place-filter" aria-label="Категория мест"><option value="">Все категории</option></select>
+      </div>
       <div id="panel" tabindex="-1">
         <div class="intro">
-          <h2>Маршрут прогулки</h2>
+          <h2>Все достопримечательности</h2>
           <p id="route-description">Атлас доступен бесплатно и без рекламы. Выберите одну из 26 прогулок по Санкт-Петербургу, Кронштадту, Петергофу и Пушкину. Пройдите от Лахта Центра к «Газпром Арене», загляните в университетские кварталы или отправьтесь от Смольного собора к Александро-Невской лавре. Среди остановок — Летний сад, Петропавловская крепость и Стрелка Васильевского острова. На карте отмечены достопримечательности, к которым прилагаются исторические справки и подсказки для осмотра. <a href="marshrut.html">Сравнить маршруты и прочитать описания</a>.</p>
           <noscript><p>Для интерактивной карты включите JavaScript.</p></noscript>
         </div>

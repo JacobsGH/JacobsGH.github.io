@@ -61,7 +61,7 @@ async function checkCards(page, name, stops, sections, length) {
         labels.add(p.label);
         check(panel.querySelector('h2').innerText.replace(/\s/g, ' ') === p.name, 'title ' + p.label);
         check(blockCount(p) && p.context && p.story, 'text ' + p.label);
-        check(panel.querySelector('.facts')?.innerText.includes('Осмотр ≈'), 'guide ' + p.label);
+        check(panel.querySelector('table.facts')?.innerText.match(/Осмотр\s+≈/), 'guide ' + p.label);
         check(fits(), 'width ' + p.label);
         check(document.querySelector('.pin.active:not(.cluster)')?.textContent === p.label, 'marker ' + p.label);
         check(map.getBounds().contains(p.point), 'bounds ' + p.label);
@@ -241,7 +241,7 @@ async function checkWalks(page) {
       const v = variants[name];
       const a = item.querySelector('a');
       const stats = item.querySelector('small').textContent;
-      return a.getAttribute('href') === (name === 'short' ? '/' : '/?walk=' + name) &&
+      return a.getAttribute('href') === ('/?walk=' + name) &&
         a.textContent === v.title && item.querySelector('p').textContent === v.summary &&
         stats === 'С осмотром ≈ ' + minutesText(v.visit) + ' · Пешком ' + minutesText(v.walking) +
           ' · ' + km(v.total) + ' · ' + v.stops.length + ' ' + endings[plural.select(v.stops.length)];
@@ -272,6 +272,76 @@ async function checkWalks(page) {
     await page.keyboard.press('Escape');
   }
   console.log('Walks, duration sorting and local images passed.', results.pictures);
+}
+
+async function checkOverview(page) {
+  const status = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [mode, atlas.pins.length, new Set(atlas.pins.map(p => p.key)).size,
+      [...document.querySelectorAll('.atlas-pin')].reduce((n, el) => n + Number(el.dataset.places), 0),
+      lines.getLayers().length, document.querySelectorAll('.atlas-row').length,
+      [...document.fonts].filter(f => f.family.includes('Neva') && f.status === 'loaded').length];
+  });
+  assert.deepEqual(status, ['all',191,191,191,0,191,2]);
+  // Compare all links against the actual stop list, including optional visits.
+  const errors = await page.evaluate(() => {
+    const issues = [];
+    for (const p of atlas.pins) {
+      showPlace(p.atlasIndex);
+      const table = panel.querySelector('table.facts');
+      const actual = [...panel.querySelectorAll('.membership')].map(b =>
+        [b.dataset.jump, +b.dataset.index, +b.dataset.nearby].join(':')).sort();
+      const expected = [];
+      for (const [name, v] of Object.entries(variants)) {
+        v.stops.forEach((stop, i) => {
+          [stop, ...stop.nearby].forEach((q, n) => {
+            if (q.name === p.name) expected.push([name, i, n-1].join(':'));
+          });
+        });
+      }
+      if (!actual.length || actual.join() !== expected.sort().join()) issues.push('walks ' + p.key);
+      if (['author', 'patron', 'rebuilt', 'built'].some(field => {
+        const value = guide[p.key][field];
+        return value && !table.textContent.includes(value);
+      })) issues.push('facts ' + p.key);
+      if (!table?.innerText.includes(guide[p.key].address) || !map.getBounds().contains(p.point) ||
+          panel.querySelector('.hint, [data-leg]') || lines.getLayers().length ||
+          panel.scrollWidth > panel.clientWidth + 1) issues.push('card ' + p.key);
+    }
+    resetAtlas();
+    return issues;
+  });
+  assert.deepEqual(errors, []);
+  await page.selectOption('#place-filter', {label:'Храмы'});
+  await page.fill('#query','Смольный собор');
+  assert.equal(await page.locator('.atlas-row').count(), 1);
+  await page.click('.atlas-pin:not(.cluster)');
+  assert.match(await page.locator('.facts').innerText(), /Елизавета Петровна/);
+  await page.click('nav [data-atlas-back]');
+  assert.equal(await page.inputValue('#query'), 'Смольный собор');
+  await page.click('#all-places');
+  await page.fill('#query','Кузнечный рынок');
+  await page.press('#query','Enter');
+  await page.click('[data-members]');
+  await page.click('[data-jump=writer]');
+  assert.deepEqual(await page.evaluate(() => [mode,currentPlace().key,lines.getLayers().length > 0]), ['writer','70.1',true]);
+  await page.click('#all-places');
+  assert.equal(await page.evaluate(() => lines.getLayers().length), 0);
+  await page.click('#choose');
+  await page.click('#filter-toggle');
+  await page.selectOption('#epoch','new');
+  await page.selectOption('#area','gulf');
+  await page.selectOption('#time','60');
+  await page.selectOption('#length','mid');
+  assert.deepEqual(await page.locator('#modes button:visible').evaluateAll(a => a.map(b => b.dataset.mode)), ['islandwest']);
+  await page.selectOption('#length','day');
+  assert.ok(await page.locator('#no-walks').isVisible());
+  await page.click('#filter-reset');
+  await page.selectOption('#order','long');
+  assert.equal(await page.locator('#modes button:visible').first().getAttribute('data-mode'),'full');
+  await page.click('#filter-reset');
+  await page.keyboard.press('Escape');
+  console.log('All 191 standalone cards, reverse walk index, map and filters passed.');
 }
 
 async function run() {
@@ -312,6 +382,8 @@ async function run() {
     await page.reload();
     await page.waitForFunction(() => !tiles.isLoading() && document.getElementById('warning').hidden);
 
+    await checkOverview(page);
+    await page.goto(url + '?walk=short');
     const enter = async text => {
       await page.fill('#query', text);
       await page.press('#query', 'Enter');
@@ -351,6 +423,12 @@ async function run() {
     await page.click('[data-mode=short]');
     for (const [width, height] of [[320,568], [480,320], [568,320], [844,390], [768,1024], [1440,900]]) {
       await page.setViewportSize({width, height});
+      await page.click('#all-places');
+      assert.ok(await page.evaluate(() => !lines.getLayers().length && atlas.pins.every(p => map.getBounds().contains(p.point))));
+      await page.click('#choose');
+      await page.click('#filter-toggle');
+      assert.ok(await page.evaluate(() => document.querySelector('#catalog').scrollWidth <= document.querySelector('#catalog').clientWidth + 1 && document.querySelector('#modes').clientHeight >= 64));
+      await page.keyboard.press('Escape');
       const districtIssues = await page.evaluate(() => {
         const issues = [];
         for (const name of ['kronstadt', 'tsarskoe', 'peterhof', 'bay', 'islandwest', 'students', 'phys', 'chesme']) {

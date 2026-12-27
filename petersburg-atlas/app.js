@@ -88,9 +88,10 @@ function makeRoute(mode) {
   return {...walk, total, stops, stages, pins, walking, visit};
 }
 const variants = Object.fromEntries(Object.keys(walks).map(name => [name, makeRoute(name)]));
+const atlas = indexAtlas(variants);
 const requested = new URLSearchParams(location.search).get('walk');
-let mode = Object.hasOwn(variants, requested) ? requested : 'short';
-let route = variants[mode];
+let mode = Object.hasOwn(variants, requested) ? requested : 'all';
+let route = mode === 'all' ? atlas : variants[mode];
 let selected = -1;
 let section = -1;
 let nearbyIndex = -1;
@@ -111,7 +112,7 @@ function setExpanded(active) {
 expand.onclick = () => setExpanded(expand.getAttribute('aria-pressed') !== 'true');
 
 const map = L.map('map', {
-  minZoom: 10, maxZoom: 19, zoomSnap: 0.25, zoomControl: false,
+  minZoom: 8, maxZoom: 19, zoomSnap: 0.25, zoomControl: false,
   maxBounds: [[59.61, 29.56], [60.13, 30.69]], zoomAnimation: false,
   attributionControl: false, keyboard: true
 });
@@ -159,6 +160,7 @@ const markers = L.layerGroup().addTo(map);
 
 function drawLines() {
   lines.clearLayers();
+  if (mode === 'all') return;
   for (const outline of [true, false]) {
     route.stages.forEach((s, i) => {
       const muted = preview || (section >= 0 && i !== section);
@@ -194,22 +196,23 @@ function drawMarkers() {
   markers.clearLayers();
   const groups = [];
   const focus = browsingArea ? -1 : route.pins.indexOf(currentPlace());
-  route.pins.forEach((s, i) => {
-    if (s.parent !== undefined && (preview || (map.getZoom() < 15 && s.parent !== selected))) return;
-    const xy = map.latLngToLayerPoint(s.point);
-    groups.push({xy, ids: [i]});
-  });
+  const overview = mode === 'all';
   const limit = map.getZoom() >= 19 ? 0 : 37;
-  for (let i = 0; i < groups.length; i++) {
-    const a = groups[i];
-    const j = groups.findIndex((b, k) => k > i && a.xy.distanceTo(b.xy) < limit);
-    if (j < 0) continue;
-    const [b] = groups.splice(j, 1);
-    a.xy = a.xy.multiplyBy(a.ids.length).add(b.xy.multiplyBy(b.ids.length))
-      .divideBy(a.ids.length + b.ids.length);
-    a.ids.push(...b.ids);
-    i = -1; // New centre may overlap a previously checked group.
-  }
+  // После объединения сдвигается только центр новой группы. Проверяем его
+  // со всеми оставшимися центрами, не пересчитывая расстояния между ними.
+  (overview ? filtered : route.pins).forEach((p, i) => {
+    if (p.parent !== undefined && (preview || (map.getZoom() < 15 && p.parent !== selected))) return;
+    const ids = [overview ? p.atlasIndex : i];
+    let xy = map.latLngToLayerPoint(p.point);
+    while (limit) {
+      const j = groups.findIndex(g => xy.distanceTo(g.xy) < limit);
+      if (j < 0) break;
+      const [g] = groups.splice(j, 1);
+      xy = xy.multiplyBy(ids.length).add(g.xy.multiplyBy(g.ids.length)).divideBy(ids.length + g.ids.length);
+      ids.push(...g.ids);
+    }
+    groups.push({xy, ids});
+  });
   for (const {xy, ids} of groups) {
     const many = ids.length > 1;
     const first = route.pins[ids[0]];
@@ -217,10 +220,12 @@ function drawMarkers() {
     const active = ids.includes(focus);
     const inStage = ids.some(i => route.pins[i].group === section || i === route.stages[section]?.end);
     const muted = preview ? !active && !ids.includes(selected + 1) : section >= 0 && !inStage && !active;
-    const title = many ? 'Приблизить группу · ' + placeCount(ids.length) : first.label + '. ' + first.name;
-    const color = route.stages[first.group].color;
-    const label = many ? '×' + ids.length : first.label;
-    const css = 'pin' + (optional ? ' nearby' : '') + (many ? ' cluster' : '') + (active ? ' active' : '') + (muted ? ' muted' : '');
+    const title = many ? 'Приблизить группу · ' + placeCount(ids.length) :
+      overview ? first.name : first.label + '. ' + first.name;
+    const color = overview ? placeColors[first.category] : route.stages[first.group].color;
+    const label = many ? (overview ? ids.length : '×' + ids.length) : overview ?
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13Z" fill="currentColor"/><circle cx="12" cy="9" r="3" fill="var(--color)"/></svg>' : first.label;
+    const css = 'pin' + (overview ? ' atlas-pin' : '') + (optional ? ' nearby' : '') + (many ? ' cluster' : '') + (active ? ' active' : '') + (muted ? ' muted' : '');
     const icon = L.divIcon({
       className: css, iconSize: [34, 34],
       html: '<span style="--color:' + color + '">' + label + '</span>'
@@ -230,7 +235,8 @@ function drawMarkers() {
     }).addTo(markers);
     const element = marker.getElement();
     element.setAttribute('aria-label', title);
-    if (selected < 0 && section < 0 && map.getZoom() <= 15) {
+    if (overview) element.dataset.places = ids.length;
+    if (!overview && selected < 0 && section < 0 && map.getZoom() <= 15) {
       if (ids.includes(0)) element.dataset.landmark = 'Старт';
       if (ids.includes(route.stops.length - 1)) element.dataset.landmark = 'Финиш';
     }
@@ -275,6 +281,7 @@ function stats(count, meters) {
     duration(meters) + '</span></div>';
 }
 function showHome() {
+  if (mode === 'all') return resetAtlas();
   setView();
   const extras = route.pins.length - route.stops.length;
   const list = route.stages.length === 1 ? route.stops.map((_, i) => row(i)).join('') : route.stages.map((s, i) =>
@@ -415,15 +422,24 @@ function nearbyActions(i, j) {
 function showPlace(i, j = -1) {
   const stop = route.stops[i];
   if (!stop || (j >= 0 && !stop.nearby[j])) return;
+  const overview = mode === 'all';
+  if (overview) rememberAtlas();
+  byId('atlas-options').hidden = true;
   setView(i);
   nearbyIndex = j;
   const p = currentPlace();
-  const s = route.stages[p.group];
-  const next = route.stops[i + 1];
+  const s = overview ? {color:placeColors[p.category]} : route.stages[p.group];
+  const next = overview ? null : route.stops[i + 1];
   const coords = p.point.slice().reverse().join(',');
   const location = 'https://yandex.ru/maps/?ll=' + coords + '&amp;z=18&amp;pt=' + coords + ',pm2rdm';
   let back, cap, hint, links, buttons;
-  if (j >= 0) {
+  if (overview) {
+    back = '';
+    cap = '';
+    hint = links = '';
+    buttons = '<button data-atlas-back>← К списку</button>' +
+      '<button class="primary" data-members>Маршруты · ' + atlas.links.get(p.key).length + '</button>';
+  } else if (j >= 0) {
     back = '<button class="back" data-area="' + i + '">← Рядом · ' + stop.name + '</button>';
     cap = '<b>' + p.label + '</b> · ' + walk(p.distance) + ' по прямой от № ' + stop.label;
     hint = p.note + '<button data-index="' + i + '">К остановке № ' + stop.label + ' →</button>';
@@ -448,18 +464,19 @@ function showPlace(i, j = -1) {
         'data-home>Завершить прогулку') + '</button>';
   }
   let nearby = '';
-  if (p.nearby?.length) {
+  if (!overview && p.nearby?.length) {
     nearby = '<button class="discover" data-area="' + i + '">Рядом · ' +
       placeCount(p.nearby.length) + ' <span>→</span></button>';
   } else if (p.nextArea && next?.nearby.length) {
     nearby = '<button class="discover" data-area="' + (i + 1) + '">' + p.nextArea +
       ' · ' + placeCount(next.nearby.length) + ' <span>→</span></button>';
   }
-  render('<article style="--color:' + s.color + '">' + back + '<div class="cap">' + cap + '</div>' +
+  render('<article style="--color:' + s.color + '">' + back + (cap ? '<div class="cap">' + cap + '</div>' : '') +
     '<h2>' + p.name.replace('Ф. М. ', 'Ф. М. ') + '</h2><div class="meta">' +
-    p.kind + (p.era ? ' · ' + p.era : '') + '</div>' + nearby +
-    '<div class="hint">' + hint + '</div>' + description(p) +
-    '<div class="links">' + external(location, 'Точка в Яндекс Картах') + links + '</div></article>', buttons);
+    p.kind + '</div>' + nearby +
+    (hint ? '<div class="hint">' + hint + '</div>' : '') + description(p) +
+    '<div class="links">' + external(location, 'Точка в Яндекс Картах') + links + '</div>' +
+    memberships(p.key) + '</article>', buttons);
   addGuide(p);
   focusPlace(p);
   drawMarkers();
@@ -477,21 +494,23 @@ function focusPlace(p) {
 }
 
 
-function switchMode(name) {
-  // The extended walk has different section boundaries and numbering.
+function switchMode(name, jump = false) {
   const previous = route;
   const term = query.value;
   const anchor = selected >= 0 ? selected : route.stages[section]?.start;
   mode = name;
-  route = variants[name];
-  document.querySelector('h1').textContent = route.title;
+  route = name === 'all' ? atlas : variants[name];
+  syncHeader();
   const url = new URL(location.href);
-  if (mode === 'short') url.searchParams.delete('walk');
+  if (mode === 'all') url.searchParams.delete('walk');
   else url.searchParams.set('walk', mode);
   if (url.protocol.startsWith('http') && url.href !== location.href) history.replaceState(null, '', url);
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === name);
   });
+  if (jump) return;
+  if (name === 'all') return resetAtlas();
+  if (previous === atlas) return showHome();
   if (normalize(term)) {
     showHome();
     query.value = term;
@@ -521,13 +540,14 @@ function listWalks() {
 }
 byId('choose').onclick = () => {
   walkFilter.value = '';
+  filterPanel([epoch,area,distanceFilter,timeFilter].some(el => el.value));
   filterWalks();
   catalog.showModal();
   byId('modes').scrollTop = 0;
 };
 catalog.onclick = e => {
   const button = e.target.closest('button');
-  if (!button) return;
+  if (!button || (!button.dataset.mode && !button.classList.contains('close'))) return;
   catalog.close();
   if (button.dataset.mode && button.dataset.mode !== mode) switchMode(button.dataset.mode);
 };
@@ -546,20 +566,137 @@ for (const [name, v] of Object.entries(variants)) {
     }
   });
   walkIndex.set(name, normalize(v.title + ' ' + v.summary + ' ' +
-    v.stops.map(p => p.searchText).join(' ')));
+    v.pins.map(p => p.searchText).join(' ')));
 }
+for (const p of atlas.pins) {
+  p.category = categoryOf(p.kind);
+  const info = guide[p.key];
+  p.searchText = normalize([p.name,p.aliases,p.kind,info.address,info.metro,info.transit,info.feature,info.author,info.patron].join(' '));
+}
+// Обзор живёт отдельно от путевых линий. Видимый набор одновременно
+// определяет список и метки, даже когда текст поиска даёт пустой результат.
+let category = '';
+let filtered = atlas.pins;
+let returnView = null;
+const placeFilter = byId('place-filter');
+for (const type of Object.keys(placeColors)) placeFilter.add(new Option(type, type));
+placeFilter.onchange = () => { category = placeFilter.value; showAtlas(); };
+
+function atlasFit() {
+  if (filtered.length) fit(filtered.map(p => p.point), 17);
+}
+
+function showAtlas(restore = false) {
+  const prev = restore && returnView;
+  const term = prev ? prev.term : query.value;
+  const words = normalize(term).split(' ');
+  filtered = atlas.pins.filter(p => (!category || p.category === category) &&
+    words.every(w => p.searchText.includes(w)));
+  selected = section = nearbyIndex = -1;
+  preview = directory = browsingArea = false;
+  returnView = null;
+  lines.clearLayers();
+  byId('atlas-options').hidden = false;
+  byId('place-total').textContent = placeCount(filtered.length);
+  placeFilter.value = category;
+  query.value = term;
+  const rows = filtered.map(p => {
+    const photo = photos[p.key]?.find(item => !item.related);
+    const icon = photo ? '<img loading="lazy" decoding="async" width="60" height="52" alt="" src="thumbs/' + photo.id + '.webp">' :
+      '<span class="icon-tile" aria-hidden="true">◆</span>';
+    return '<button class="row atlas-row" data-index="' + p.atlasIndex + '" style="--color:' + placeColors[p.category] +
+      '">' + icon + '<span>' + p.name + '<small>' + p.kind + ' · ' + guide[p.key].minutes + ' мин</small></span><i>›</i></button>';
+  }).join('');
+  const reset = '<button class="clear-places" data-home>Сбросить поиск и категорию</button>';
+  render((rows || '<div class="intro">Мест по этому запросу нет.</div>') +
+    (category || normalize(term) ? reset : '') +
+    '<div class="foot">' + routeDescription + '<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Исправить карту ↗</a></div>');
+  if (prev) {
+    map.setView(prev.centre, prev.zoom, {animate:false});
+    panel.scrollTop = prev.top;
+  } else atlasFit();
+  drawMarkers();
+}
+
+function rememberAtlas() {
+  if (returnView) return;
+  returnView = {term:query.value, centre:map.getCenter(), zoom:map.getZoom(), top:panel.scrollTop};
+}
+
+function resetAtlas() {
+  query.value = '';
+  category = '';
+  returnView = null;
+  setExpanded(false);
+  if (mode === 'all') showAtlas();
+  else switchMode('all');
+}
+
+byId('all-places').onclick = resetAtlas;
+function syncHeader() {
+  const all = mode === 'all';
+  byId('all-places').setAttribute('aria-pressed', all);
+  byId('atlas-options').hidden = !all;
+  byId('overview').querySelector('span').textContent = all ? 'Вся карта' : 'Весь маршрут';
+  byId('overview').title = all ? 'Показать все места' : 'Показать весь маршрут';
+  byId('overview').setAttribute('aria-label', byId('overview').title);
+  byId('home').title = all ? 'Все места' : 'Все остановки маршрута';
+  byId('home').setAttribute('aria-label', byId('home').title);
+  query.placeholder = all ? 'Название или адрес' : 'Поиск по названию или №';
+  query.setAttribute('aria-label',query.placeholder);
+  byId('map').setAttribute('aria-label',all ? 'Достопримечательности Петербурга и пригородов' : route.title);
+  document.querySelector('h1').textContent = all ? 'Петербург пешком' : route.title;
+  document.querySelector('.eyebrow').textContent = all ? 'Карта достопримечательностей' : 'Петербург пешком';
+  document.title = (all ? 'Карта достопримечательностей' : route.title) + ' — Петербург пешком';
+}
+
 const walkFilter = byId('walk-filter');
+const filterFields = ['epoch','area','length','time','order'].map(byId);
+const [epoch,area,distanceFilter,timeFilter,order] = filterFields;
+const modes = byId('modes');
 function filterWalks() {
   const words = normalize(walkFilter.value).split(' ');
+  const sorted = [...modes.children].sort((a,b) => {
+    const x = variants[a.dataset.mode], y = variants[b.dataset.mode];
+    if (order.value === 'long') return y.total - x.total;
+    if (order.value === 'short') return x.total - y.total;
+    if (order.value === 'stops') return y.stops.length - x.stops.length;
+    return x.visit - y.visit || x.total - y.total;
+  });
+  const time = Number(timeFilter.value);
   let count = 0;
-  for (const button of byId('modes').children) {
-    const text = walkIndex.get(button.dataset.mode);
-    button.hidden = !words.every(w => text.includes(w));
-    if (!button.hidden) count++;
+  for (const button of sorted) {
+    const name = button.dataset.mode;
+    const text = walkIndex.get(name);
+    const [areas, periods] = walkTags[name];
+    const r = variants[name];
+    // Совмещаем ограничения через И. Границы интервалов заданы в метрах.
+    const band = r.total < 2000 ? 'brief' : r.total < 5000 ? 'mid' : r.total < 10000 ? 'large' : 'day';
+    button.hidden = !words.every(w => text.includes(w)) ||
+      (epoch.value && !periods.split(' ').includes(epoch.value)) ||
+      (area.value && !areas.split(' ').includes(area.value)) ||
+      (distanceFilter.value && distanceFilter.value !== band) || (time && r.visit > time);
+    if (!button.hidden) button.querySelector('.rank').textContent = ++count;
   }
+  modes.replaceChildren(...sorted);
+  byId('found').textContent = count + ' из ' + sorted.length;
+  const n = filterFields.filter(el => el.value).length;
+  byId('filter-toggle').textContent = n ? 'Фильтры · ' + n : 'Фильтры';
+  byId('filter-reset').disabled = !n && !walkFilter.value;
   byId('no-walks').hidden = count > 0;
-  byId('modes').scrollTop = 0;
+  modes.scrollTop = 0;
 }
+for (const field of filterFields) field.onchange = filterWalks;
+function filterPanel(open) {
+  byId('options').hidden = !open;
+  byId('filter-toggle').setAttribute('aria-expanded',String(open));
+}
+byId('filter-toggle').onclick = () => filterPanel(byId('options').hidden);
+byId('filter-reset').onclick = () => {
+  for (const field of filterFields) field.value = '';
+  walkFilter.value = '';
+  filterWalks();
+};
 walkFilter.oninput = filterWalks;
 walkFilter.onkeydown = event => {
   if (event.key === 'Enter' && !event.isComposing)
@@ -568,6 +705,7 @@ walkFilter.onkeydown = event => {
 // Accept Latin lookalikes only in marker numbers.
 const labelLetters = {a: 'а', b: 'в', e: 'е', k: 'к'};
 function search() {
+  if (mode === 'all') return showAtlas();
   const term = normalize(query.value);
   if (!term) {
     const raw = query.value;
@@ -614,6 +752,18 @@ document.querySelector('aside').addEventListener('click', e => {
   const button = e.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if ('atlasBack' in data) return showAtlas(true);
+  if ('members' in data) {
+    const members = byId('members');
+    panel.scrollTop += members.getBoundingClientRect().top - panel.getBoundingClientRect().top - 10;
+    members.querySelector('button')?.focus({preventScroll:true});
+    return;
+  }
+  if (data.jump) {
+    query.value = '';
+    switchMode(data.jump, true);
+    return showPlace(+data.index, +data.nearby);
+  }
   if ('leg' in data) {
     preview = !preview;
     button.setAttribute('aria-pressed', preview);
@@ -640,6 +790,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') showHome();
   if (e.target.closest('#map')) return;
   if (directory || query.value) return;
+  if (mode === 'all') {
+    if (e.key === 'ArrowLeft' && selected >= 0) showAtlas(true);
+    return;
+  }
   if (section >= 0 || nearbyIndex >= 0 || browsingArea) {
     if (e.key === 'ArrowRight') actions.querySelector('.primary').click();
     if (e.key === 'ArrowLeft') {
@@ -658,6 +812,7 @@ new ResizeObserver(() => {
   if (preview) fit(tracks[routes[mode][selected]], 19);
   else if (browsingArea) fitArea();
   else if (selected >= 0) map.panTo(currentPlace().point, {animate: false});
+  else if (mode === 'all') atlasFit();
   else if (section >= 0) fit(route.stages[section].path);
   else fit(route.stages.flatMap(s => s.path));
 }).observe(byId('map'));
