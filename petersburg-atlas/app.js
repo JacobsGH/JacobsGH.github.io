@@ -251,7 +251,34 @@ function drawMarkers() {
 }
 
 
-function render(html, buttons = '') {
+// В ссылках используем постоянный ключ карточки. Номер на карте меняется
+// при переходе между прогулками, а ключ одинаков для всех вариантов пути.
+function updateAddress(place = null) {
+  if (!location.protocol.startsWith('http')) return;
+  const url = new URL(location.href);
+  if (mode === 'all') url.searchParams.delete('walk');
+  else url.searchParams.set('walk', mode);
+  if (place) url.searchParams.set('place', place.key);
+  else url.searchParams.delete('place');
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
+
+function openAddress() {
+  const key = new URLSearchParams(location.search).get('place');
+  const p = atlas.entries.get(key);
+  const linked = p && atlas.links.get(key).find(item => item.name === mode);
+  // Если маршрут удалён или изменился, знакомое место доступно в обзоре.
+  if (!p) return switchMode(mode);
+  if (!linked) {
+    switchMode('all');
+    return showPlace(p.atlasIndex);
+  }
+  switchMode(mode, true);
+  showPlace(linked.index, linked.near);
+}
+
+function render(html, buttons = '', place = null) {
+  updateAddress(place);
   stopReading();
   panel.innerHTML = html;
   panel.scrollTop = 0;
@@ -400,9 +427,12 @@ function description(p) {
 
 // Время разводки и доступ за ворота меняются. Показываем источник на нужном переходе.
 function accessLink(key) {
+  if (key === '111-149') return external('https://elaginpark.org/visitors/kak-dobratsya/', 'Вход на Елагин остров');
+  if (['158-156', '156-162', '162-157', '157-118'].includes(key))
+    return external('https://gupmpp.ru/', 'Режим работы парка');
   if (['13-14', '14-15', '15-16', '16-17'].includes(key))
     return external('https://spbmuseum.ru/themuseum/visitors/regis.php', 'Входы в крепость и часы работы');
-  if (['7-9', '20-21', '20-21s', '21-22'].includes(key))
+  if (['7-9', '20-21', '20-21s', '21-22', '46-160', '160-159', '159-161', '161-17', '18-21'].includes(key))
     return external('https://mostotrest-spb.ru/news/razvodka-mostov-segodnya', 'График разводки мостов');
   return '';
 }
@@ -476,7 +506,7 @@ function showPlace(i, j = -1) {
     p.kind + '</div>' + nearby +
     (hint ? '<div class="hint">' + hint + '</div>' : '') + description(p) +
     '<div class="links">' + external(location, 'Точка в Яндекс Картах') + links + '</div>' +
-    memberships(p.key) + '</article>', buttons);
+    memberships(p.key) + '</article>', buttons, p);
   addGuide(p);
   focusPlace(p);
   drawMarkers();
@@ -484,7 +514,8 @@ function showPlace(i, j = -1) {
 
 function focusPlace(p) {
   // Zoom just enough to separate a landmark from its closest neighbours.
-  let zoom = Math.max(17, map.getZoom());
+  // При открытии по прямой ссылке первый масштаб ещё не задан.
+  let zoom = Math.max(17, map.getZoom() ?? 17);
   while (zoom < 19) {
     const centre = map.project(p.point, zoom);
     if (!route.pins.some(pin => pin !== p && centre.distanceTo(map.project(pin.point, zoom)) < 42)) break;
@@ -501,10 +532,6 @@ function switchMode(name, jump = false) {
   mode = name;
   route = name === 'all' ? atlas : variants[name];
   syncHeader();
-  const url = new URL(location.href);
-  if (mode === 'all') url.searchParams.delete('walk');
-  else url.searchParams.set('walk', mode);
-  if (url.protocol.startsWith('http') && url.href !== location.href) history.replaceState(null, '', url);
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === name);
   });
@@ -570,6 +597,7 @@ for (const [name, v] of Object.entries(variants)) {
 }
 for (const p of atlas.pins) {
   p.category = categoryOf(p.kind);
+  p.cover = photos[p.key]?.find(item => !item.related);
   const info = guide[p.key];
   p.searchText = normalize([p.name,p.aliases,p.kind,info.address,info.metro,info.transit,info.feature,info.author,info.patron].join(' '));
 }
@@ -600,9 +628,11 @@ function showAtlas(restore = false) {
   byId('place-total').textContent = placeCount(filtered.length);
   placeFilter.value = category;
   query.value = term;
+  // Карточки в списке узкие. Загружаем уменьшенную копию первого вида,
+  // полный набор снимков понадобится только после открытия карточки.
   const rows = filtered.map(p => {
-    const photo = photos[p.key]?.find(item => !item.related);
-    const icon = photo ? '<img loading="lazy" decoding="async" width="60" height="52" alt="" src="thumbs/' + photo.id + '.webp">' :
+    const photo = p.cover;
+    const icon = photo ? '<img loading="lazy" decoding="async" width="60" height="52" alt="" src="list/' + photo.id + '.webp">' :
       '<span class="icon-tile" aria-hidden="true">◆</span>';
     return '<button class="row atlas-row" data-index="' + p.atlasIndex + '" style="--color:' + placeColors[p.category] +
       '">' + icon + '<span>' + p.name + '<small>' + p.kind + ' · ' + guide[p.key].minutes + ' мин</small></span><i>›</i></button>';
@@ -656,7 +686,10 @@ const [epoch,area,distanceFilter,timeFilter,order] = filterFields;
 const modes = byId('modes');
 function filterWalks() {
   const words = normalize(walkFilter.value).split(' ');
-  const sorted = [...modes.children].sort((a,b) => {
+  // Не пересоздаём список на каждую введённую букву. Порядок меняет только сортировка.
+  const sorted = [...modes.children];
+  const reorder = modes.dataset.order !== order.value;
+  if (reorder) sorted.sort((a,b) => {
     const x = variants[a.dataset.mode], y = variants[b.dataset.mode];
     if (order.value === 'long') return y.total - x.total;
     if (order.value === 'short') return x.total - y.total;
@@ -670,15 +703,19 @@ function filterWalks() {
     const text = walkIndex.get(name);
     const [areas, periods] = walkTags[name];
     const r = variants[name];
-    // Совмещаем ограничения через И. Границы интервалов заданы в метрах.
-    const band = r.total < 2000 ? 'brief' : r.total < 5000 ? 'mid' : r.total < 10000 ? 'large' : 'day';
+    // Интервал соответствует видимой длине. Например, 1978 м показаны как 2,0 км.
+    const displayedKm = Number((r.total / 1000).toFixed(1));
+    const band = displayedKm < 2 ? 'brief' : displayedKm < 5 ? 'mid' : displayedKm < 10 ? 'large' : 'day';
     button.hidden = !words.every(w => text.includes(w)) ||
       (epoch.value && !periods.split(' ').includes(epoch.value)) ||
       (area.value && !areas.split(' ').includes(area.value)) ||
       (distanceFilter.value && distanceFilter.value !== band) || (time && r.visit > time);
     if (!button.hidden) button.querySelector('.rank').textContent = ++count;
   }
-  modes.replaceChildren(...sorted);
+  if (reorder) {
+    modes.replaceChildren(...sorted);
+    modes.dataset.order = order.value;
+  }
   byId('found').textContent = count + ' из ' + sorted.length;
   const n = filterFields.filter(el => el.value).length;
   byId('filter-toggle').textContent = n ? 'Фильтры · ' + n : 'Фильтры';
@@ -805,7 +842,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') showPlace(selected + 1);
   if (e.key === 'ArrowLeft') showPlace(selected - 1);
 });
-switchMode(mode);
+openAddress();
 map.on('zoomend', drawMarkers);
 new ResizeObserver(() => {
   map.invalidateSize({pan: false});

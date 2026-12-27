@@ -17,7 +17,8 @@ function storyBlocks(p) {
     ['Место в городе', p.context],
     ['На что обратить внимание', p.detail],
     [p.headline, p.story],
-    ['В объективе', p.photoStory]
+    ['В объективе', p.photoStory],
+    ['На прогулке', p.walkTip]
   ].filter(([, text]) => text);
 }
 

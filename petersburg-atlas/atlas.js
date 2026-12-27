@@ -2,6 +2,12 @@
 const walkTags = {
   short: ['centre islands', 'old'],
   full: ['centre islands', 'old'],
+  market: ['centre', 'old'],
+  english: ['centre', 'old'],
+  elagin: ['islands', 'old'],
+  forestry: ['north', 'old soviet'],
+  victory: ['south', 'old soviet new'],
+  threerivers: ['centre islands', 'old soviet'],
   kronstadt: ['suburbs', 'old'],
   tsarskoe: ['suburbs', 'old'],
   peterhof: ['suburbs', 'old'],

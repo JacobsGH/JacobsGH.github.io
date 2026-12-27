@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <link rel="icon" type="image/png" sizes="120x120" href="/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Петербург пешком — 26 маршрутов по времени и расстоянию</title>
-  <meta name="description" content="26 маршрутов для самостоятельных прогулок по Петербургу. Сравните время в пути, расстояния и остановки. Откройте карту бесплатно и без рекламы.">
+  <title>Петербург пешком — 32 маршрута по времени и расстоянию</title>
+  <meta name="description" content="32 маршрута для самостоятельных прогулок по Петербургу. Сравните время в пути, расстояния и остановки. Откройте карту бесплатно и без рекламы.">
   <link rel="canonical" href="https://peterburg-peshkom.ru/petersburg-atlas/marshrut.html">
   <link rel="stylesheet" href="fonts/neva.css">
   <style>
@@ -31,6 +31,15 @@
     .walks li { padding-block: 1.1rem; }
     .walks small { display: block; margin-top: .45rem; color: #44646a; }
     .walks p { margin-bottom: 0; }
+    details { margin-top: .65rem; }
+    summary { cursor:pointer; width:fit-content; color:#006b61; font-weight:700; padding-block:.35rem; }
+    summary:focus-visible { outline:2px solid #a9640b; outline-offset:2px; }
+    .stops { padding: .35rem .9rem; margin-top:.3rem; background:#f1f6f4; border-radius:.8rem; }
+    .stops a { display:grid; grid-template-columns:2.4em minmax(0,1fr); align-items:center; min-height:44px;
+      padding-block:.5rem; text-decoration:none; overflow-wrap:anywhere; line-height:1.4; }
+    .stops a:hover { text-decoration:underline; }
+    .stops a + a { border-top:1px solid #d4e3de; }
+    .stops span { color:#486763; font-size:.9rem; font-weight:700; }
     .lead { font-size: 1.125rem; }
     ol { padding-inline-start: 1.35rem; }
     li { padding: .65rem 0 .25rem .2rem; border-top: 1px solid #dde5e2; }
@@ -44,7 +53,7 @@
   <main class="wrap">
     <h1>Петербург пешком</h1>
     <p class="lead">Карта и путеводитель доступны бесплатно и без рекламы. Выберите прогулку по времени. За 40 минут можно осмотреть Дворцовую площадь и дойти до Зимней канавки. Если впереди выходные, пройдите от Смольного собора до Александро-Невской лавры в несколько этапов.</p>
-    <p>Прогулки расположены от коротких к длинным. В общую оценку входит ходьба со скоростью 4,5 км/ч и осмотр с улицы. Для посещения музеев и мест рядом с маршрутом запланируйте дополнительное время.</p>
+    <p>Прогулки расположены от коротких к длинным. Раскройте список остановок, чтобы начать с любого места. В общую оценку входит ходьба со скоростью 4,5 км/ч и осмотр с улицы. Для посещения музеев и мест рядом с маршрутом запланируйте дополнительное время.</p>
     <p><a href="#stages">Перейти к описанию участков от Смольного до Лавры</a></p>
     <section aria-labelledby="variants">
       <h2 id="variants">Все маршруты на карте</h2>
@@ -53,131 +62,705 @@
           <h3><a href="/?walk=palace">Дворцовая и Зимняя канавка</a></h3>
           <small>С осмотром ≈ 40 мин · Пешком 12 мин · 0,9 км · 4 остановки</small>
           <p>Из тени арки Главного штаба через площадь к Зимнему дворцу и арке над Зимней канавкой.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=palace&amp;place=22"><span>1</span>Арка Главного штаба</a>
+              <a href="/?walk=palace&amp;place=23"><span>2</span>Дворцовая площадь и Александровская колонна</a>
+              <a href="/?walk=palace&amp;place=24"><span>3</span>Эрмитаж и Зимний дворец</a>
+              <a href="/?walk=palace&amp;place=25"><span>4</span>Зимняя канавка и Эрмитажный мост</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=griffins">От грифонов до Спаса</a></h3>
           <small>С осмотром ≈ 42 мин · Пешком 16 мин · 1,2 км · 4 остановки</small>
           <p>От Банковского моста вдоль канала Грибоедова к Казанскому собору, Дому Зингера и Спасу на Крови.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=griffins&amp;place=41"><span>1</span>Банковский мост</a>
+              <a href="/?walk=griffins&amp;place=42"><span>2</span>Казанский собор</a>
+              <a href="/?walk=griffins&amp;place=43"><span>3</span>Дом Зингера</a>
+              <a href="/?walk=griffins&amp;place=44"><span>4</span>Спас на Крови</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=peterhof">Верхний сад и дворец Петергофа</a></h3>
           <small>С осмотром ≈ 45 мин · Пешком 12 мин · 0,9 км · 4 остановки</small>
           <p>От собора у Ольгина пруда через Верхний сад к «Нептуну» и Большому дворцу. Проверьте часы работы сада. Вход в Нижний парк и билеты во дворец планируйте отдельно.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=peterhof&amp;place=138"><span>1</span>Собор Петра и Павла у Ольгина пруда</a>
+              <a href="/?walk=peterhof&amp;place=139"><span>2</span>Верхний сад Петергофа</a>
+              <a href="/?walk=peterhof&amp;place=140"><span>3</span>Фонтан «Нептун» в Петергофе</a>
+              <a href="/?walk=peterhof&amp;place=141"><span>4</span>Большой Петергофский дворец</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=phys">От площади Мужества к Политеху</a></h3>
           <small>С осмотром ≈ 46 мин · Пешком 21 мин · 1,6 км · 4 остановки</small>
           <p>По Политехнической улице к Физтеху имени Иоффе, станции метро и главному корпусу Политеха. Если парк закрыт, завершите прогулку у метро.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=phys&amp;place=114"><span>1</span>Площадь Мужества</a>
+              <a href="/?walk=phys&amp;place=115"><span>2</span>Физико-технический институт имени А. Ф. Иоффе</a>
+              <a href="/?walk=phys&amp;place=116"><span>3</span>Метро «Политехническая»</a>
+              <a href="/?walk=phys&amp;place=117"><span>4</span>Политех Петра Великого · главный корпус</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=elagin">Елагин остров и дворец Росси</a></h3>
+          <small>С осмотром ≈ 50 мин · Пешком 22 мин · 1,6 км · 4 остановки</small>
+          <p>От метро «Крестовский остров» через Среднюю Невку к прудам, Масляному лугу и дворцу. У парка есть часы работы. В некоторые дни вход платный.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=elagin&amp;place=111"><span>1</span>Метро «Крестовский остров»</a>
+              <a href="/?walk=elagin&amp;place=149"><span>2</span>Елагинские пруды</a>
+              <a href="/?walk=elagin&amp;place=150"><span>3</span>Масляный луг</a>
+              <a href="/?walk=elagin&amp;place=151"><span>4</span>Елагин дворец</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=forestry">Лесной от старой лиственницы до площади Мужества</a></h3>
+          <small>С осмотром ≈ 55 мин · Пешком 27 мин · 2,0 км · 5 остановок</small>
+          <p>У старого Лесного института пройдём от лиственницы к пруду и университетским зданиям. По аллеям парка выйдем в сторону площади Мужества. Корпуса осматриваем снаружи.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=forestry&amp;place=153"><span>1</span>Старая лиственница в Лесном</a>
+              <a href="/?walk=forestry&amp;place=152"><span>2</span>Пруд в парке Лесотехнической академии</a>
+              <a href="/?walk=forestry&amp;place=155"><span>3</span>Корпус квартир профессоров Лесного института</a>
+              <a href="/?walk=forestry&amp;place=154"><span>4</span>Главный корпус Лесотехнического университета</a>
+              <a href="/?walk=forestry&amp;place=114"><span>5</span>Площадь Мужества</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=tsarskoe">Пушкин, Лицей и Царское Село</a></h3>
           <small>С осмотром ≈ 56 мин · Пешком 20 мин · 1,5 км · 5 остановок</small>
           <p>Из сквера у Екатерининского собора к памятнику Пушкину и Лицею. Через Александровский парк подойдём к Золотым воротам дворца. Проверьте часы входа в парк.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=tsarskoe&amp;place=133"><span>1</span>Екатерининский собор в Пушкине</a>
+              <a href="/?walk=tsarskoe&amp;place=134"><span>2</span>Лицейский сад и памятник Пушкину</a>
+              <a href="/?walk=tsarskoe&amp;place=135"><span>3</span>Знаменская церковь Царского Села</a>
+              <a href="/?walk=tsarskoe&amp;place=136"><span>4</span>Императорский Царскосельский лицей</a>
+              <a href="/?walk=tsarskoe&amp;place=137"><span>5</span>Екатерининский дворец · Золотые ворота</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=kronstadt">Кронштадт от футштока до Морского собора</a></h3>
           <small>С осмотром ≈ 58 мин · Пешком 20 мин · 1,5 км · 5 остановок</small>
           <p>От нулевой отметки у Синего моста через Петровский парк к Макаровскому мосту. За Петровским оврагом выйдем на Якорную площадь.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=kronstadt&amp;place=128"><span>1</span>Кронштадтский футшток и Синий мост</a>
+              <a href="/?walk=kronstadt&amp;place=129"><span>2</span>Петровский парк и памятник Петру I</a>
+              <a href="/?walk=kronstadt&amp;place=130"><span>3</span>Макаровский мост</a>
+              <a href="/?walk=kronstadt&amp;place=131"><span>4</span>Памятник адмиралу Макарову</a>
+              <a href="/?walk=kronstadt&amp;place=132"><span>5</span>Морской Никольский собор Кронштадта</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=students">Аптекарский остров, ЛЭТИ и Первый мед</a></h3>
           <small>С осмотром ≈ 59 мин · Пешком 27 мин · 2,1 км · 5 остановок</small>
           <p>От Большой Невки вдоль Ботанического сада к корпусам ЛЭТИ. Через Карповку выйдем к бывшему Женскому медицинскому институту. Для посещения сада отведите дополнительное время.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=students&amp;place=123"><span>1</span>Гренадерский мост у Аптекарского острова</a>
+              <a href="/?walk=students&amp;place=124"><span>2</span>Ботанический сад Петра Великого</a>
+              <a href="/?walk=students&amp;place=125"><span>3</span>Электротехнический университет «ЛЭТИ»</a>
+              <a href="/?walk=students&amp;place=126"><span>4</span>Петропавловский мост через Карповку</a>
+              <a href="/?walk=students&amp;place=127"><span>5</span>Первый медицинский университет имени И. П. Павлова</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=islandwest">Крестовский остров и две арены</a></h3>
           <small>С осмотром ≈ 59 мин · Пешком 30 мин · 2,3 км · 4 остановки</small>
           <p>От метро «Крестовский остров» по главной аллее Приморского парка Победы мимо КСК «Арена» к футбольному стадиону. Проверьте доступ в парк и ограничения в дни мероприятий.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=islandwest&amp;place=111"><span>1</span>Метро «Крестовский остров»</a>
+              <a href="/?walk=islandwest&amp;place=112"><span>2</span>Приморский парк Победы</a>
+              <a href="/?walk=islandwest&amp;place=113"><span>3</span>КСК «Арена»</a>
+              <a href="/?walk=islandwest&amp;place=110"><span>4</span>Стадион «Газпром Арена»</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=market">От Гостиного двора до Львиного моста</a></h3>
+          <small>С осмотром ≈ 1 ч 3 мин · Пешком 36 мин · 2,7 км · 5 остановок</small>
+          <p>Торговая Садовая ведёт от аркад Гостиного двора мимо Апраксина двора к Сенной площади. Дальше через канал и переулки к белым львам.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=market&amp;place=73"><span>1</span>Большой Гостиный двор</a>
+              <a href="/?walk=market&amp;place=142"><span>2</span>Апраксин двор</a>
+              <a href="/?walk=market&amp;place=143"><span>3</span>Сенная площадь</a>
+              <a href="/?walk=market&amp;place=144"><span>4</span>Сенной мост</a>
+              <a href="/?walk=market&amp;place=39"><span>5</span>Львиный мост</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=english">Английская набережная и Новая Голландия</a></h3>
+          <small>С осмотром ≈ 1 ч 7 мин · Пешком 26 мин · 2,0 км · 7 остановок</small>
+          <p>От Медного всадника мимо Сената и Синода выйдем к Неве. У Благовещенского моста свернём к площади Труда и Николаевскому дворцу.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=english&amp;place=27"><span>1</span>Медный всадник</a>
+              <a href="/?walk=english&amp;place=28"><span>2</span>Арка Сената и Синода</a>
+              <a href="/?walk=english&amp;place=145"><span>3</span>Английская набережная</a>
+              <a href="/?walk=english&amp;place=146"><span>4</span>Благовещенский мост</a>
+              <a href="/?walk=english&amp;place=147"><span>5</span>Площадь Труда и след Адмиралтейского канала</a>
+              <a href="/?walk=english&amp;place=148"><span>6</span>Николаевский дворец</a>
+              <a href="/?walk=english&amp;place=34"><span>7</span>Арка Новой Голландии</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=chesme">Чесменский дворец и Московская площадь</a></h3>
           <small>С осмотром ≈ 1 ч 14 мин · Пешком 33 мин · 2,5 км · 5 остановок</small>
           <p>От корпуса ГУАП и Чесменской церкви к Дому Советов и фонтанам. По Московскому проспекту дойдём до мемориала на площади Победы.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=chesme&amp;place=118"><span>1</span>Чесменский дворец · корпус ГУАП</a>
+              <a href="/?walk=chesme&amp;place=119"><span>2</span>Чесменская церковь</a>
+              <a href="/?walk=chesme&amp;place=120"><span>3</span>Дом Советов на Московской площади</a>
+              <a href="/?walk=chesme&amp;place=121"><span>4</span>Московская площадь и фонтаны</a>
+              <a href="/?walk=chesme&amp;place=122"><span>5</span>Монумент героическим защитникам Ленинграда</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=lavra">От площади Восстания до Лавры</a></h3>
           <small>С осмотром ≈ 1 ч 15 мин · Пешком 39 мин · 2,9 км · 6 остановок</small>
           <p>От обелиска и Московского вокзала через тихие улицы к Феодоровскому собору и Александро-Невской лавре. Для некрополей и храмов на острове оставьте дополнительное время.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=lavra&amp;place=62"><span>1</span>Обелиск «Городу-Герою Ленинграду»</a>
+              <a href="/?walk=lavra&amp;place=63"><span>2</span>Московский вокзал</a>
+              <a href="/?walk=lavra&amp;place=64"><span>3</span>Феодоровский собор</a>
+              <a href="/?walk=lavra&amp;place=65"><span>4</span>Доходный дом Круглова</a>
+              <a href="/?walk=lavra&amp;place=66"><span>5</span>Памятник Александру Невскому</a>
+              <a href="/?walk=lavra&amp;place=67"><span>6</span>Александро-Невская лавра · Монастырский остров</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=fontanka">Фонтанка от Невы до Невского</a></h3>
           <small>С осмотром ≈ 1 ч 16 мин · Пешком 32 мин · 2,4 км · 8 остановок</small>
           <p>От Прачечного моста через Соляной переулок к Чижику-Пыжику. Дальше вдоль Фонтанки мимо цирка и Фонтанного дома к коням Клодта.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=fontanka&amp;place=101"><span>1</span>Прачечный мост</a>
+              <a href="/?walk=fontanka&amp;place=102"><span>2</span>Музей прикладного искусства Академии Штиглица</a>
+              <a href="/?walk=fontanka&amp;place=103"><span>3</span>Пантелеимоновская церковь</a>
+              <a href="/?walk=fontanka&amp;place=104"><span>4</span>Пантелеймоновский мост</a>
+              <a href="/?walk=fontanka&amp;place=49"><span>5</span>Чижик-Пыжик</a>
+              <a href="/?walk=fontanka&amp;place=106"><span>6</span>Мост Белинского</a>
+              <a href="/?walk=fontanka&amp;place=105"><span>7</span>Шереметевский дворец · Фонтанный дом</a>
+              <a href="/?walk=fontanka&amp;place=59"><span>8</span>Аничков мост</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=izmailovsky">От Семимостья до Юсуповского сада</a></h3>
           <small>С осмотром ≈ 1 ч 16 мин · Пешком 35 мин · 2,6 км · 7 остановок</small>
           <p>Через Египетский мост в Измайловскую слободу к синим куполам Троицкого собора. Мимо усадьбы Державина вернёмся через Фонтанку к пруду. Уточните часы работы сада.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=izmailovsky&amp;place=37"><span>1</span>Семимостье · Пикалов мост</a>
+              <a href="/?walk=izmailovsky&amp;place=84"><span>2</span>Египетский мост</a>
+              <a href="/?walk=izmailovsky&amp;place=85"><span>3</span>Троице-Измайловский собор</a>
+              <a href="/?walk=izmailovsky&amp;place=86"><span>4</span>Колонна Славы</a>
+              <a href="/?walk=izmailovsky&amp;place=88"><span>5</span>Музей-усадьба Гаврилы Державина</a>
+              <a href="/?walk=izmailovsky&amp;place=87"><span>6</span>Измайловский мост</a>
+              <a href="/?walk=izmailovsky&amp;place=89"><span>7</span>Юсуповский сад</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=victory">От СКА Арены к Чесменской церкви</a></h3>
+          <small>С осмотром ≈ 1 ч 20 мин · Пешком 38 мин · 2,9 км · 6 остановок</small>
+          <p>От проспекта Юрия Гагарина по аллеям Московского парка Победы к пропилеям и памятным местам блокады. На юге выйдем к Чесменскому дворцу и церкви. Проверьте открытые входы в парк.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=victory&amp;place=158"><span>1</span>СКА Газпром Арена</a>
+              <a href="/?walk=victory&amp;place=156"><span>2</span>Московский парк Победы · пропилеи</a>
+              <a href="/?walk=victory&amp;place=162"><span>3</span>Храм Всех Святых в Московском парке Победы</a>
+              <a href="/?walk=victory&amp;place=157"><span>4</span>Ротонда памяти жертв блокады</a>
+              <a href="/?walk=victory&amp;place=118"><span>5</span>Чесменский дворец · корпус ГУАП</a>
+              <a href="/?walk=victory&amp;place=119"><span>6</span>Чесменская церковь</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=peter">От «Авроры» к крепости</a></h3>
           <small>С осмотром ≈ 1 ч 22 мин · Пешком 30 мин · 2,2 км · 8 остановок</small>
           <p>Через Петровскую набережную и Домик Петра I к мечети и Заячьему острову. Заранее проверьте часы входа в крепость.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=peter&amp;place=9"><span>1</span>Крейсер «Аврора»</a>
+              <a href="/?walk=peter&amp;place=10"><span>2</span>Львы Ши-цза</a>
+              <a href="/?walk=peter&amp;place=11"><span>3</span>Домик Петра I</a>
+              <a href="/?walk=peter&amp;place=12"><span>4</span>Особняк Матильды Кшесинской</a>
+              <a href="/?walk=peter&amp;place=13"><span>5</span>Соборная мечеть</a>
+              <a href="/?walk=peter&amp;place=14"><span>6</span>Заяц у Иоанновского моста</a>
+              <a href="/?walk=peter&amp;place=15"><span>7</span>Петропавловская крепость · Петровские ворота</a>
+              <a href="/?walk=peter&amp;place=16"><span>8</span>Петропавловский собор</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=moika">Цветные мосты Мойки</a></h3>
           <small>С осмотром ≈ 1 ч 24 мин · Пешком 39 мин · 2,9 км · 8 остановок</small>
           <p>От Синего моста к Красному и Зелёному. Сравним башню универмага с фасадом Строгановского дворца и разберёмся, как устроено Трёхмостье у Спаса на Крови.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=moika&amp;place=31"><span>1</span>Синий мост и Мариинский дворец</a>
+              <a href="/?walk=moika&amp;place=92"><span>2</span>Красный мост</a>
+              <a href="/?walk=moika&amp;place=93"><span>3</span>Торговый дом «Эсдерс и Схейфальс»</a>
+              <a href="/?walk=moika&amp;place=94"><span>4</span>Зелёный мост</a>
+              <a href="/?walk=moika&amp;place=95"><span>5</span>Строгановский дворец</a>
+              <a href="/?walk=moika&amp;place=96"><span>6</span>Большой Конюшенный мост</a>
+              <a href="/?walk=moika&amp;place=97"><span>7</span>Трёхмостье у Марсова поля</a>
+              <a href="/?walk=moika&amp;place=44"><span>8</span>Спас на Крови</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=smolny">Смольный и Таврический сад</a></h3>
           <small>С осмотром ≈ 1 ч 25 мин · Пешком 36 мин · 2,7 км · 8 остановок</small>
           <p>От барочного собора к старинным палатам и саду за оградой. В конце выйдем к Неве у памятника Ахматовой.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=smolny&amp;place=1"><span>1</span>Смольный собор</a>
+              <a href="/?walk=smolny&amp;place=2"><span>2</span>Кикины палаты</a>
+              <a href="/?walk=smolny&amp;place=3"><span>3</span>Таврический дворец</a>
+              <a href="/?walk=smolny&amp;place=4"><span>4</span>Башня музея «Вселенная воды»</a>
+              <a href="/?walk=smolny&amp;place=5"><span>5</span>Таврический сад</a>
+              <a href="/?walk=smolny&amp;place=6"><span>6</span>Оранжерея Таврического сада</a>
+              <a href="/?walk=smolny&amp;place=8"><span>7</span>Памятник Анне Ахматовой</a>
+              <a href="/?walk=smolny&amp;place=7"><span>8</span>Сфинксы на Воскресенской набережной</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=kolomna">Мойка и Коломна</a></h3>
           <small>С осмотром ≈ 1 ч 28 мин · Пешком 42 мин · 3,2 км · 8 остановок</small>
           <p>От Синего моста вдоль Мойки к Новой Голландии. Дальше через Театральную площадь к Никольскому собору и Семимостью.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=kolomna&amp;place=31"><span>1</span>Синий мост и Мариинский дворец</a>
+              <a href="/?walk=kolomna&amp;place=32"><span>2</span>Юсуповский дворец</a>
+              <a href="/?walk=kolomna&amp;place=33"><span>3</span>Поцелуев мост</a>
+              <a href="/?walk=kolomna&amp;place=34"><span>4</span>Арка Новой Голландии</a>
+              <a href="/?walk=kolomna&amp;place=83"><span>5</span>Большая хоральная синагога</a>
+              <a href="/?walk=kolomna&amp;place=35"><span>6</span>Мариинский театр</a>
+              <a href="/?walk=kolomna&amp;place=36"><span>7</span>Никольский морской собор</a>
+              <a href="/?walk=kolomna&amp;place=37"><span>8</span>Семимостье · Пикалов мост</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=theatre">Театры и Фонтанка</a></h3>
           <small>С осмотром ≈ 1 ч 31 мин · Пешком 35 мин · 2,6 км · 11 остановок</small>
           <p>От памятника Пушкину к Александринскому театру. По улице Зодчего Росси выйдем к Фонтанке и пройдём вдоль дворцов до Аничкова моста.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=theatre&amp;place=52"><span>1</span>Памятник Пушкину на площади Искусств</a>
+              <a href="/?walk=theatre&amp;place=73"><span>2</span>Большой Гостиный двор</a>
+              <a href="/?walk=theatre&amp;place=53"><span>3</span>Елисеевский магазин</a>
+              <a href="/?walk=theatre&amp;place=54"><span>4</span>Памятник Екатерине II</a>
+              <a href="/?walk=theatre&amp;place=55"><span>5</span>Александринский театр</a>
+              <a href="/?walk=theatre&amp;place=56"><span>6</span>Улица Зодчего Росси</a>
+              <a href="/?walk=theatre&amp;place=57"><span>7</span>Мост Ломоносова</a>
+              <a href="/?walk=theatre&amp;place=71"><span>8</span>Аничков дворец</a>
+              <a href="/?walk=theatre&amp;place=58"><span>9</span>Музей Фаберже</a>
+              <a href="/?walk=theatre&amp;place=59"><span>10</span>Аничков мост</a>
+              <a href="/?walk=theatre&amp;place=60"><span>11</span>Дворец Белосельских-Белозерских</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=writer">Петербург Достоевского</a></h3>
           <small>С осмотром ≈ 1 ч 33 мин · Пешком 55 мин · 4,2 км · 8 остановок</small>
           <p>От литературного адреса Алёны Ивановны к дому Раскольникова. Через Фонтанку на Владимирскую площадь к памятнику писателю и его последней квартире.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=writer&amp;place=38"><span>1</span>Дом старухи-процентщицы</a>
+              <a href="/?walk=writer&amp;place=39"><span>2</span>Львиный мост</a>
+              <a href="/?walk=writer&amp;place=40"><span>3</span>Дом Раскольникова</a>
+              <a href="/?walk=writer&amp;place=41"><span>4</span>Банковский мост</a>
+              <a href="/?walk=writer&amp;place=57"><span>5</span>Мост Ломоносова</a>
+              <a href="/?walk=writer&amp;place=69"><span>6</span>Собор Владимирской иконы Божией Матери</a>
+              <a href="/?walk=writer&amp;place=68"><span>7</span>Памятник Ф. М. Достоевскому</a>
+              <a href="/?walk=writer&amp;place=70"><span>8</span>Музей-квартира Достоевского</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=nevsky">Невский от Адмиралтейства до Аничкова моста</a></h3>
           <small>С осмотром ≈ 1 ч 34 мин · Пешком 33 мин · 2,5 км · 11 остановок</small>
           <p>По главному проспекту мимо Строгановского дворца и Казанского собора. Заглянем в два церковных двора и сравним витрины «Пассажа», Гостиного двора и Елисеевского магазина.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=nevsky&amp;place=26"><span>1</span>Главное Адмиралтейство</a>
+              <a href="/?walk=nevsky&amp;place=94"><span>2</span>Зелёный мост</a>
+              <a href="/?walk=nevsky&amp;place=95"><span>3</span>Строгановский дворец</a>
+              <a href="/?walk=nevsky&amp;place=42"><span>4</span>Казанский собор</a>
+              <a href="/?walk=nevsky&amp;place=43"><span>5</span>Дом Зингера</a>
+              <a href="/?walk=nevsky&amp;place=98"><span>6</span>Базилика Святой Екатерины Александрийской</a>
+              <a href="/?walk=nevsky&amp;place=99"><span>7</span>Армянская церковь Святой Екатерины</a>
+              <a href="/?walk=nevsky&amp;place=100"><span>8</span>Торговый дом «Пассаж»</a>
+              <a href="/?walk=nevsky&amp;place=73"><span>9</span>Большой Гостиный двор</a>
+              <a href="/?walk=nevsky&amp;place=53"><span>10</span>Елисеевский магазин</a>
+              <a href="/?walk=nevsky&amp;place=59"><span>11</span>Аничков мост</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=bay">От Лахта Центра до «Газпром Арены»</a></h3>
           <small>С осмотром ≈ 1 ч 39 мин · Пешком 1 ч · 4,5 км · 4 остановки</small>
           <p>Вдоль залива через парк 300-летия и Яхтенный мост на Крестовский остров. Прогулка на открытом берегу, где бывает ветрено. В дни матчей проверьте ограничения у стадиона.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=bay&amp;place=107"><span>1</span>Лахта Центр</a>
+              <a href="/?walk=bay&amp;place=108"><span>2</span>Парк 300-летия Санкт-Петербурга</a>
+              <a href="/?walk=bay&amp;place=109"><span>3</span>Яхтенный мост</a>
+              <a href="/?walk=bay&amp;place=110"><span>4</span>Стадион «Газпром Арена»</a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3><a href="/?walk=threerivers">Три моста и Стрелка</a></h3>
+          <small>С осмотром ≈ 1 ч 43 мин · Пешком 55 мин · 4,1 км · 8 остановок</small>
+          <p>От памятника Суворову через Троицкий мост на Петроградскую сторону. Через Биржевой мост выйдем на Стрелку и по Дворцовому вернёмся в центр. Вечером проверьте график разводки.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=threerivers&amp;place=46"><span>1</span>Памятник Суворову</a>
+              <a href="/?walk=threerivers&amp;place=160"><span>2</span>Троицкий мост</a>
+              <a href="/?walk=threerivers&amp;place=159"><span>3</span>Троицкая площадь Петроградской стороны</a>
+              <a href="/?walk=threerivers&amp;place=161"><span>4</span>Биржевой мост</a>
+              <a href="/?walk=threerivers&amp;place=17"><span>5</span>Ростральные колонны</a>
+              <a href="/?walk=threerivers&amp;place=18"><span>6</span>Стрелка Васильевского острова</a>
+              <a href="/?walk=threerivers&amp;place=21"><span>7</span>Дворцовый мост</a>
+              <a href="/?walk=threerivers&amp;place=22"><span>8</span>Арка Главного штаба</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=empire">Императорский Петербург</a></h3>
           <small>С осмотром ≈ 1 ч 48 мин · Пешком 49 мин · 3,7 км · 9 остановок</small>
           <p>От Дворцового моста через парадную площадь и Зимнюю канавку к Адмиралтейству, Медному всаднику и Исаакиевскому собору.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=empire&amp;place=21"><span>1</span>Дворцовый мост</a>
+              <a href="/?walk=empire&amp;place=22"><span>2</span>Арка Главного штаба</a>
+              <a href="/?walk=empire&amp;place=23"><span>3</span>Дворцовая площадь и Александровская колонна</a>
+              <a href="/?walk=empire&amp;place=24"><span>4</span>Эрмитаж и Зимний дворец</a>
+              <a href="/?walk=empire&amp;place=25"><span>5</span>Зимняя канавка и Эрмитажный мост</a>
+              <a href="/?walk=empire&amp;place=26"><span>6</span>Главное Адмиралтейство</a>
+              <a href="/?walk=empire&amp;place=27"><span>7</span>Медный всадник</a>
+              <a href="/?walk=empire&amp;place=28"><span>8</span>Арка Сената и Синода</a>
+              <a href="/?walk=empire&amp;place=29"><span>9</span>Исаакиевский собор</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=garden">Летний сад и замок Павла I</a></h3>
           <small>С осмотром ≈ 1 ч 55 мин · Пешком 50 мин · 3,7 км · 10 остановок</small>
           <p>От Спаса на Крови через Марсово поле к Летнему дворцу. Мимо Чижика-Пыжика выйдем к замку и площади Искусств. Проверьте часы работы сада.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=garden&amp;place=44"><span>1</span>Спас на Крови</a>
+              <a href="/?walk=garden&amp;place=45"><span>2</span>Марсово поле</a>
+              <a href="/?walk=garden&amp;place=72"><span>3</span>Ансамбль Мраморного дворца</a>
+              <a href="/?walk=garden&amp;place=46"><span>4</span>Памятник Суворову</a>
+              <a href="/?walk=garden&amp;place=47"><span>5</span>Летний дворец Петра I</a>
+              <a href="/?walk=garden&amp;place=48"><span>6</span>Летний сад</a>
+              <a href="/?walk=garden&amp;place=49"><span>7</span>Чижик-Пыжик</a>
+              <a href="/?walk=garden&amp;place=50"><span>8</span>Михайловский замок</a>
+              <a href="/?walk=garden&amp;place=51"><span>9</span>Русский музей</a>
+              <a href="/?walk=garden&amp;place=52"><span>10</span>Памятник Пушкину на площади Искусств</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=island">Васильевский остров</a></h3>
           <small>С осмотром ≈ 2 ч 22 мин · Пешком 1 ч 2 мин · 4,7 км · 15 остановок</small>
           <p>От Ростральных колонн по старым линиям острова к Академии художеств и сфинксам. Обратно по Университетской набережной до Кунсткамеры.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=island&amp;place=17"><span>1</span>Ростральные колонны</a>
+              <a href="/?walk=island&amp;place=18"><span>2</span>Стрелка Васильевского острова</a>
+              <a href="/?walk=island&amp;place=19"><span>3</span>Здание Биржи</a>
+              <a href="/?walk=island&amp;place=74"><span>4</span>Памятник Андрею Сахарову</a>
+              <a href="/?walk=island&amp;place=75"><span>5</span>Музей оптики ИТМО</a>
+              <a href="/?walk=island&amp;place=91"><span>6</span>Музей-квартира Архипа Куинджи</a>
+              <a href="/?walk=island&amp;place=90"><span>7</span>Лютеранская церковь Святой Екатерины</a>
+              <a href="/?walk=island&amp;place=76"><span>8</span>Андреевский собор на Васильевском острове</a>
+              <a href="/?walk=island&amp;place=77"><span>9</span>Императорская Академия художеств</a>
+              <a href="/?walk=island&amp;place=78"><span>10</span>Египетские сфинксы у Академии художеств</a>
+              <a href="/?walk=island&amp;place=79"><span>11</span>Румянцевский сад и обелиск</a>
+              <a href="/?walk=island&amp;place=80"><span>12</span>Меншиковский дворец</a>
+              <a href="/?walk=island&amp;place=81"><span>13</span>Здание Двенадцати коллегий</a>
+              <a href="/?walk=island&amp;place=82"><span>14</span>Памятник Михаилу Ломоносову</a>
+              <a href="/?walk=island&amp;place=20"><span>15</span>Кунсткамера</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=centre">Главное за один день</a></h3>
           <small>С осмотром ≈ 4 ч 56 мин · Пешком 2 ч 15 мин · 10,1 км · 27 остановок</small>
           <p>Со Стрелки к Эрмитажу и Исаакию, по Невскому к Казанскому собору и Спасу на Крови. Завершим прогулку у Аничкова моста.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=centre&amp;place=17"><span>1</span>Ростральные колонны</a>
+              <a href="/?walk=centre&amp;place=18"><span>2</span>Стрелка Васильевского острова</a>
+              <a href="/?walk=centre&amp;place=19"><span>3</span>Здание Биржи</a>
+              <a href="/?walk=centre&amp;place=20"><span>4</span>Кунсткамера</a>
+              <a href="/?walk=centre&amp;place=21"><span>5</span>Дворцовый мост</a>
+              <a href="/?walk=centre&amp;place=22"><span>6</span>Арка Главного штаба</a>
+              <a href="/?walk=centre&amp;place=23"><span>7</span>Дворцовая площадь и Александровская колонна</a>
+              <a href="/?walk=centre&amp;place=24"><span>8</span>Эрмитаж и Зимний дворец</a>
+              <a href="/?walk=centre&amp;place=25"><span>9</span>Зимняя канавка и Эрмитажный мост</a>
+              <a href="/?walk=centre&amp;place=26"><span>10</span>Главное Адмиралтейство</a>
+              <a href="/?walk=centre&amp;place=27"><span>11</span>Медный всадник</a>
+              <a href="/?walk=centre&amp;place=28"><span>12</span>Арка Сената и Синода</a>
+              <a href="/?walk=centre&amp;place=29"><span>13</span>Исаакиевский собор</a>
+              <a href="/?walk=centre&amp;place=42"><span>14</span>Казанский собор</a>
+              <a href="/?walk=centre&amp;place=43"><span>15</span>Дом Зингера</a>
+              <a href="/?walk=centre&amp;place=44"><span>16</span>Спас на Крови</a>
+              <a href="/?walk=centre&amp;place=52"><span>17</span>Памятник Пушкину на площади Искусств</a>
+              <a href="/?walk=centre&amp;place=73"><span>18</span>Большой Гостиный двор</a>
+              <a href="/?walk=centre&amp;place=53"><span>19</span>Елисеевский магазин</a>
+              <a href="/?walk=centre&amp;place=54"><span>20</span>Памятник Екатерине II</a>
+              <a href="/?walk=centre&amp;place=55"><span>21</span>Александринский театр</a>
+              <a href="/?walk=centre&amp;place=56"><span>22</span>Улица Зодчего Росси</a>
+              <a href="/?walk=centre&amp;place=57"><span>23</span>Мост Ломоносова</a>
+              <a href="/?walk=centre&amp;place=71"><span>24</span>Аничков дворец</a>
+              <a href="/?walk=centre&amp;place=58"><span>25</span>Музей Фаберже</a>
+              <a href="/?walk=centre&amp;place=59"><span>26</span>Аничков мост</a>
+              <a href="/?walk=centre&amp;place=60"><span>27</span>Дворец Белосельских-Белозерских</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=short">От Смольного до Лавры</a></h3>
           <small>С осмотром ≈ 13 ч 33 мин · Пешком 6 ч 37 мин · 29,7 км · 70 остановок</small>
           <p>Классическая прогулка через крепость, Стрелку, дворцы, каналы и Невский проспект. Её удобно пройти за несколько дней.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=short&amp;place=1"><span>1</span>Смольный собор</a>
+              <a href="/?walk=short&amp;place=2"><span>2</span>Кикины палаты</a>
+              <a href="/?walk=short&amp;place=3"><span>3</span>Таврический дворец</a>
+              <a href="/?walk=short&amp;place=4"><span>4</span>Башня музея «Вселенная воды»</a>
+              <a href="/?walk=short&amp;place=5"><span>5</span>Таврический сад</a>
+              <a href="/?walk=short&amp;place=6"><span>6</span>Оранжерея Таврического сада</a>
+              <a href="/?walk=short&amp;place=8"><span>7</span>Памятник Анне Ахматовой</a>
+              <a href="/?walk=short&amp;place=7"><span>8</span>Сфинксы на Воскресенской набережной</a>
+              <a href="/?walk=short&amp;place=9"><span>9</span>Крейсер «Аврора»</a>
+              <a href="/?walk=short&amp;place=10"><span>10</span>Львы Ши-цза</a>
+              <a href="/?walk=short&amp;place=11"><span>11</span>Домик Петра I</a>
+              <a href="/?walk=short&amp;place=12"><span>12</span>Особняк Матильды Кшесинской</a>
+              <a href="/?walk=short&amp;place=13"><span>13</span>Соборная мечеть</a>
+              <a href="/?walk=short&amp;place=14"><span>14</span>Заяц у Иоанновского моста</a>
+              <a href="/?walk=short&amp;place=15"><span>15</span>Петропавловская крепость · Петровские ворота</a>
+              <a href="/?walk=short&amp;place=16"><span>16</span>Петропавловский собор</a>
+              <a href="/?walk=short&amp;place=17"><span>17</span>Ростральные колонны</a>
+              <a href="/?walk=short&amp;place=18"><span>18</span>Стрелка Васильевского острова</a>
+              <a href="/?walk=short&amp;place=19"><span>19</span>Здание Биржи</a>
+              <a href="/?walk=short&amp;place=20"><span>20</span>Кунсткамера</a>
+              <a href="/?walk=short&amp;place=21"><span>21</span>Дворцовый мост</a>
+              <a href="/?walk=short&amp;place=22"><span>22</span>Арка Главного штаба</a>
+              <a href="/?walk=short&amp;place=23"><span>23</span>Дворцовая площадь и Александровская колонна</a>
+              <a href="/?walk=short&amp;place=24"><span>24</span>Эрмитаж и Зимний дворец</a>
+              <a href="/?walk=short&amp;place=26"><span>25</span>Главное Адмиралтейство</a>
+              <a href="/?walk=short&amp;place=27"><span>26</span>Медный всадник</a>
+              <a href="/?walk=short&amp;place=28"><span>27</span>Арка Сената и Синода</a>
+              <a href="/?walk=short&amp;place=29"><span>28</span>Исаакиевский собор</a>
+              <a href="/?walk=short&amp;place=30"><span>29</span>Памятник Николаю I</a>
+              <a href="/?walk=short&amp;place=31"><span>30</span>Синий мост и Мариинский дворец</a>
+              <a href="/?walk=short&amp;place=32"><span>31</span>Юсуповский дворец</a>
+              <a href="/?walk=short&amp;place=33"><span>32</span>Поцелуев мост</a>
+              <a href="/?walk=short&amp;place=35"><span>33</span>Мариинский театр</a>
+              <a href="/?walk=short&amp;place=36"><span>34</span>Никольский морской собор</a>
+              <a href="/?walk=short&amp;place=37"><span>35</span>Семимостье · Пикалов мост</a>
+              <a href="/?walk=short&amp;place=38"><span>36</span>Дом старухи-процентщицы</a>
+              <a href="/?walk=short&amp;place=39"><span>37</span>Львиный мост</a>
+              <a href="/?walk=short&amp;place=40"><span>38</span>Дом Раскольникова</a>
+              <a href="/?walk=short&amp;place=41"><span>39</span>Банковский мост</a>
+              <a href="/?walk=short&amp;place=42"><span>40</span>Казанский собор</a>
+              <a href="/?walk=short&amp;place=43"><span>41</span>Дом Зингера</a>
+              <a href="/?walk=short&amp;place=44"><span>42</span>Спас на Крови</a>
+              <a href="/?walk=short&amp;place=45"><span>43</span>Марсово поле</a>
+              <a href="/?walk=short&amp;place=72"><span>44</span>Ансамбль Мраморного дворца</a>
+              <a href="/?walk=short&amp;place=46"><span>45</span>Памятник Суворову</a>
+              <a href="/?walk=short&amp;place=47"><span>46</span>Летний дворец Петра I</a>
+              <a href="/?walk=short&amp;place=48"><span>47</span>Летний сад</a>
+              <a href="/?walk=short&amp;place=49"><span>48</span>Чижик-Пыжик</a>
+              <a href="/?walk=short&amp;place=50"><span>49</span>Михайловский замок</a>
+              <a href="/?walk=short&amp;place=51"><span>50</span>Русский музей</a>
+              <a href="/?walk=short&amp;place=52"><span>51</span>Памятник Пушкину на площади Искусств</a>
+              <a href="/?walk=short&amp;place=73"><span>52</span>Большой Гостиный двор</a>
+              <a href="/?walk=short&amp;place=53"><span>53</span>Елисеевский магазин</a>
+              <a href="/?walk=short&amp;place=54"><span>54</span>Памятник Екатерине II</a>
+              <a href="/?walk=short&amp;place=55"><span>55</span>Александринский театр</a>
+              <a href="/?walk=short&amp;place=56"><span>56</span>Улица Зодчего Росси</a>
+              <a href="/?walk=short&amp;place=57"><span>57</span>Мост Ломоносова</a>
+              <a href="/?walk=short&amp;place=71"><span>58</span>Аничков дворец</a>
+              <a href="/?walk=short&amp;place=58"><span>59</span>Музей Фаберже</a>
+              <a href="/?walk=short&amp;place=59"><span>60</span>Аничков мост</a>
+              <a href="/?walk=short&amp;place=60"><span>61</span>Дворец Белосельских-Белозерских</a>
+              <a href="/?walk=short&amp;place=69"><span>62</span>Собор Владимирской иконы Божией Матери</a>
+              <a href="/?walk=short&amp;place=68"><span>63</span>Памятник Ф. М. Достоевскому</a>
+              <a href="/?walk=short&amp;place=70"><span>64</span>Музей-квартира Достоевского</a>
+              <a href="/?walk=short&amp;place=61"><span>65</span>Невский проспект у улицы Марата</a>
+              <a href="/?walk=short&amp;place=62"><span>66</span>Обелиск «Городу-Герою Ленинграду»</a>
+              <a href="/?walk=short&amp;place=63"><span>67</span>Московский вокзал</a>
+              <a href="/?walk=short&amp;place=65"><span>68</span>Доходный дом Круглова</a>
+              <a href="/?walk=short&amp;place=66"><span>69</span>Памятник Александру Невскому</a>
+              <a href="/?walk=short&amp;place=67"><span>70</span>Александро-Невская лавра · Монастырский остров</a>
+            </div>
+          </details>
         </li>
         <li>
           <h3><a href="/?walk=full">Большой Петербург</a></h3>
           <small>С осмотром ≈ 17 ч 35 мин · Пешком 8 ч 46 мин · 39,5 км · 91 остановка</small>
           <p>От Смольного до Лавры с заходом на линии Васильевского острова, в Коломну и Измайловскую слободу. Разделить прогулку удобно у Синего моста.</p>
+          <details>
+            <summary>Остановки на карте</summary>
+            <div class="stops">
+              <a href="/?walk=full&amp;place=1"><span>1</span>Смольный собор</a>
+              <a href="/?walk=full&amp;place=2"><span>2</span>Кикины палаты</a>
+              <a href="/?walk=full&amp;place=3"><span>3</span>Таврический дворец</a>
+              <a href="/?walk=full&amp;place=4"><span>4</span>Башня музея «Вселенная воды»</a>
+              <a href="/?walk=full&amp;place=5"><span>5</span>Таврический сад</a>
+              <a href="/?walk=full&amp;place=6"><span>6</span>Оранжерея Таврического сада</a>
+              <a href="/?walk=full&amp;place=8"><span>7</span>Памятник Анне Ахматовой</a>
+              <a href="/?walk=full&amp;place=7"><span>8</span>Сфинксы на Воскресенской набережной</a>
+              <a href="/?walk=full&amp;place=9"><span>9</span>Крейсер «Аврора»</a>
+              <a href="/?walk=full&amp;place=10"><span>10</span>Львы Ши-цза</a>
+              <a href="/?walk=full&amp;place=11"><span>11</span>Домик Петра I</a>
+              <a href="/?walk=full&amp;place=12"><span>12</span>Особняк Матильды Кшесинской</a>
+              <a href="/?walk=full&amp;place=13"><span>13</span>Соборная мечеть</a>
+              <a href="/?walk=full&amp;place=14"><span>14</span>Заяц у Иоанновского моста</a>
+              <a href="/?walk=full&amp;place=15"><span>15</span>Петропавловская крепость · Петровские ворота</a>
+              <a href="/?walk=full&amp;place=16"><span>16</span>Петропавловский собор</a>
+              <a href="/?walk=full&amp;place=17"><span>17</span>Ростральные колонны</a>
+              <a href="/?walk=full&amp;place=18"><span>18</span>Стрелка Васильевского острова</a>
+              <a href="/?walk=full&amp;place=19"><span>19</span>Здание Биржи</a>
+              <a href="/?walk=full&amp;place=74"><span>20</span>Памятник Андрею Сахарову</a>
+              <a href="/?walk=full&amp;place=75"><span>21</span>Музей оптики ИТМО</a>
+              <a href="/?walk=full&amp;place=91"><span>22</span>Музей-квартира Архипа Куинджи</a>
+              <a href="/?walk=full&amp;place=90"><span>23</span>Лютеранская церковь Святой Екатерины</a>
+              <a href="/?walk=full&amp;place=76"><span>24</span>Андреевский собор на Васильевском острове</a>
+              <a href="/?walk=full&amp;place=77"><span>25</span>Императорская Академия художеств</a>
+              <a href="/?walk=full&amp;place=78"><span>26</span>Египетские сфинксы у Академии художеств</a>
+              <a href="/?walk=full&amp;place=79"><span>27</span>Румянцевский сад и обелиск</a>
+              <a href="/?walk=full&amp;place=80"><span>28</span>Меншиковский дворец</a>
+              <a href="/?walk=full&amp;place=81"><span>29</span>Здание Двенадцати коллегий</a>
+              <a href="/?walk=full&amp;place=82"><span>30</span>Памятник Михаилу Ломоносову</a>
+              <a href="/?walk=full&amp;place=20"><span>31</span>Кунсткамера</a>
+              <a href="/?walk=full&amp;place=21"><span>32</span>Дворцовый мост</a>
+              <a href="/?walk=full&amp;place=22"><span>33</span>Арка Главного штаба</a>
+              <a href="/?walk=full&amp;place=23"><span>34</span>Дворцовая площадь и Александровская колонна</a>
+              <a href="/?walk=full&amp;place=24"><span>35</span>Эрмитаж и Зимний дворец</a>
+              <a href="/?walk=full&amp;place=25"><span>36</span>Зимняя канавка и Эрмитажный мост</a>
+              <a href="/?walk=full&amp;place=26"><span>37</span>Главное Адмиралтейство</a>
+              <a href="/?walk=full&amp;place=27"><span>38</span>Медный всадник</a>
+              <a href="/?walk=full&amp;place=28"><span>39</span>Арка Сената и Синода</a>
+              <a href="/?walk=full&amp;place=29"><span>40</span>Исаакиевский собор</a>
+              <a href="/?walk=full&amp;place=30"><span>41</span>Памятник Николаю I</a>
+              <a href="/?walk=full&amp;place=31"><span>42</span>Синий мост и Мариинский дворец</a>
+              <a href="/?walk=full&amp;place=32"><span>43</span>Юсуповский дворец</a>
+              <a href="/?walk=full&amp;place=33"><span>44</span>Поцелуев мост</a>
+              <a href="/?walk=full&amp;place=34"><span>45</span>Арка Новой Голландии</a>
+              <a href="/?walk=full&amp;place=83"><span>46</span>Большая хоральная синагога</a>
+              <a href="/?walk=full&amp;place=35"><span>47</span>Мариинский театр</a>
+              <a href="/?walk=full&amp;place=36"><span>48</span>Никольский морской собор</a>
+              <a href="/?walk=full&amp;place=37"><span>49</span>Семимостье · Пикалов мост</a>
+              <a href="/?walk=full&amp;place=84"><span>50</span>Египетский мост</a>
+              <a href="/?walk=full&amp;place=85"><span>51</span>Троице-Измайловский собор</a>
+              <a href="/?walk=full&amp;place=86"><span>52</span>Колонна Славы</a>
+              <a href="/?walk=full&amp;place=88"><span>53</span>Музей-усадьба Гаврилы Державина</a>
+              <a href="/?walk=full&amp;place=87"><span>54</span>Измайловский мост</a>
+              <a href="/?walk=full&amp;place=89"><span>55</span>Юсуповский сад</a>
+              <a href="/?walk=full&amp;place=38"><span>56</span>Дом старухи-процентщицы</a>
+              <a href="/?walk=full&amp;place=39"><span>57</span>Львиный мост</a>
+              <a href="/?walk=full&amp;place=40"><span>58</span>Дом Раскольникова</a>
+              <a href="/?walk=full&amp;place=41"><span>59</span>Банковский мост</a>
+              <a href="/?walk=full&amp;place=42"><span>60</span>Казанский собор</a>
+              <a href="/?walk=full&amp;place=43"><span>61</span>Дом Зингера</a>
+              <a href="/?walk=full&amp;place=44"><span>62</span>Спас на Крови</a>
+              <a href="/?walk=full&amp;place=45"><span>63</span>Марсово поле</a>
+              <a href="/?walk=full&amp;place=72"><span>64</span>Ансамбль Мраморного дворца</a>
+              <a href="/?walk=full&amp;place=46"><span>65</span>Памятник Суворову</a>
+              <a href="/?walk=full&amp;place=47"><span>66</span>Летний дворец Петра I</a>
+              <a href="/?walk=full&amp;place=48"><span>67</span>Летний сад</a>
+              <a href="/?walk=full&amp;place=49"><span>68</span>Чижик-Пыжик</a>
+              <a href="/?walk=full&amp;place=50"><span>69</span>Михайловский замок</a>
+              <a href="/?walk=full&amp;place=51"><span>70</span>Русский музей</a>
+              <a href="/?walk=full&amp;place=52"><span>71</span>Памятник Пушкину на площади Искусств</a>
+              <a href="/?walk=full&amp;place=73"><span>72</span>Большой Гостиный двор</a>
+              <a href="/?walk=full&amp;place=53"><span>73</span>Елисеевский магазин</a>
+              <a href="/?walk=full&amp;place=54"><span>74</span>Памятник Екатерине II</a>
+              <a href="/?walk=full&amp;place=55"><span>75</span>Александринский театр</a>
+              <a href="/?walk=full&amp;place=56"><span>76</span>Улица Зодчего Росси</a>
+              <a href="/?walk=full&amp;place=57"><span>77</span>Мост Ломоносова</a>
+              <a href="/?walk=full&amp;place=71"><span>78</span>Аничков дворец</a>
+              <a href="/?walk=full&amp;place=58"><span>79</span>Музей Фаберже</a>
+              <a href="/?walk=full&amp;place=59"><span>80</span>Аничков мост</a>
+              <a href="/?walk=full&amp;place=60"><span>81</span>Дворец Белосельских-Белозерских</a>
+              <a href="/?walk=full&amp;place=69"><span>82</span>Собор Владимирской иконы Божией Матери</a>
+              <a href="/?walk=full&amp;place=68"><span>83</span>Памятник Ф. М. Достоевскому</a>
+              <a href="/?walk=full&amp;place=70"><span>84</span>Музей-квартира Достоевского</a>
+              <a href="/?walk=full&amp;place=61"><span>85</span>Невский проспект у улицы Марата</a>
+              <a href="/?walk=full&amp;place=62"><span>86</span>Обелиск «Городу-Герою Ленинграду»</a>
+              <a href="/?walk=full&amp;place=63"><span>87</span>Московский вокзал</a>
+              <a href="/?walk=full&amp;place=64"><span>88</span>Феодоровский собор</a>
+              <a href="/?walk=full&amp;place=65"><span>89</span>Доходный дом Круглова</a>
+              <a href="/?walk=full&amp;place=66"><span>90</span>Памятник Александру Невскому</a>
+              <a href="/?walk=full&amp;place=67"><span>91</span>Александро-Невская лавра · Монастырский остров</a>
+            </div>
+          </details>
         </li>
       </ol>
     </section>
