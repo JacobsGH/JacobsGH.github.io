@@ -46,7 +46,17 @@ function gallery(items) {
       link.textContent = 'Wikimedia Commons ↗';
       link.target = '_blank';
       link.rel = 'noopener';
-      credit.append([photo.author, photo.period, photo.license].filter(Boolean).join(' · ') + ' · ', link);
+      credit.append([photo.author, photo.period].filter(Boolean).join(' · ') + ' · ', link, ' · ');
+      if (photo.licenseUrl) {
+        const license = document.createElement('a');
+        license.href = photo.licenseUrl;
+        license.textContent = photo.license;
+        license.target = '_blank';
+        license.rel = 'noopener';
+        credit.append(license, ' · Уменьшено, WebP');
+      } else {
+        credit.append(photo.license);
+      }
       body.replaceChildren(picture(photo), title, credit);
       lightbox.showModal();
     };

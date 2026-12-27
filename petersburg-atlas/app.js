@@ -285,12 +285,12 @@ function showHome() {
   drawMarkers();
 }
 
-function row(i, other = false) {
-  const r = other ? variants.full : route;
+function row(i, other = null) {
+  const r = other ? variants[other] : route;
   const p = r.stops[i];
-  return '<button class="row" data-index="' + i + '" ' + (other ? 'data-full ' : '') +
+  return '<button class="row" data-index="' + i + '" ' + (other ? 'data-walk="' + other + '" ' : '') +
     'style="--color:' + r.stages[p.group].color + '"><span class="num">' + (i + 1) +
-    '</span><span>' + p.name + '<small>' + (other ? 'Большой Петербург' : km(p.at) + ' от старта') +
+    '</span><span>' + p.name + '<small>' + (other ? r.title : km(p.at) + ' от старта') +
     (p.nearby.length ? ' · Рядом ещё ' + p.nearby.length : '') +
     '</small></span><i>›</i></button>';
 }
@@ -319,12 +319,12 @@ function showDirectory() {
     'Заходы к ним по желанию, в километраж и время прогулки они не входят.</p></div>' + rows,
     '<button class="primary" data-home>К маршруту</button>');
 }
-function nearbyRow(p, other = false) {
-  const r = other ? variants.full : route;
+function nearbyRow(p, other = null) {
+  const r = other ? variants[other] : route;
   const stop = r.stops[p.parent];
   return '<button class="row" data-index="' + p.parent + '" data-nearby="' + p.offset +
-    '" ' + (other ? 'data-full ' : '') + 'style="--color:' + r.stages[p.group].color + '"><span class="num nearby">' + p.label +
-    '</span><span>' + p.name + '<small>' + (other ? 'Большой Петербург' : walk(p.distance) + ' по прямой от № ' + stop.label) +
+    '" ' + (other ? 'data-walk="' + other + '" ' : '') + 'style="--color:' + r.stages[p.group].color + '"><span class="num nearby">' + p.label +
+    '</span><span>' + p.name + '<small>' + (other ? r.title : walk(p.distance) + ' по прямой от № ' + stop.label) +
     '</small></span><i>›</i></button>';
 }
 function fitArea() {
@@ -348,6 +348,10 @@ function sourceLink(url) {
   const domain = new URL(url).hostname.replace(/^www\./, '');
   const name = ({
     'xn--c1acndtdamdoc1ib.xn--p1ai': 'Культура Петербурга',
+    'mostotrest-spb.ru': 'Мостотрест',
+    'rusmuseum.ru': 'Русский музей',
+    'museum.ghpa.ru': 'Музей Академии Штиглица',
+    'theatremuseum.ru': 'Музей театрального и музыкального искусства',
     'mostotrest-spb.krti.gov.spb.ru': 'Мостотрест',
     'culture.ru': 'Культура.РФ',
     'ru.wikipedia.org': 'Википедия',
@@ -528,12 +532,19 @@ function search() {
       if (number ? normalize(pin.label) === label : matches(pin)) result += nearbyRow(pin);
     }
   });
-  if (mode !== 'full' && !number) {
-    variants.full.stops.forEach((p, i) => {
-      if (route.stops.some(s => s.id === p.id)) return;
-      if (matches(p)) result += row(i, true);
-      for (const pin of p.nearby) if (matches(pin)) result += nearbyRow(pin, true);
-    });
+  // Show each place once. Keep the current walk first and prefer the full
+  // itinerary for shared stops; some stops belong only to a themed walk.
+  if (!number) {
+    const seen = new Set(route.stops.map(p => p.id));
+    for (const [name, variant] of Object.entries(variants)) {
+      if (name === mode || name === 'short') continue;
+      variant.stops.forEach((p, i) => {
+        if (seen.has(p.id)) return;
+        seen.add(p.id);
+        if (matches(p)) result += row(i, name);
+        for (const pin of p.nearby) if (matches(pin)) result += nearbyRow(pin, name);
+      });
+    }
   }
   render(result || '<div class="intro">Ничего не найдено. Попробуйте часть названия.</div>',
     '<button data-home>Сбросить поиск</button>');
@@ -558,9 +569,9 @@ document.querySelector('aside').addEventListener('click', e => {
     drawLines();
     drawMarkers();
   }
-  if ('full' in data) {
+  if (data.walk) {
     query.value = '';
-    switchMode('full');
+    switchMode(data.walk);
   }
   if ('directory' in data) showDirectory();
   if ('area' in data) showArea(+data.area);

@@ -212,6 +212,8 @@ dialog::backdrop {background:#05232cc2}
 #modes small {display:block;font-size:13px;color:var(--quiet);font-weight:450;margin-top:4px}
 .rank {width:29px;height:29px;background:#edf2ef;border-radius:50%;display:grid;place-items:center;font-size:14px}
 .gallery {display:flex;gap:6px;margin-top:14px}
+.gallery:has(> :nth-child(3)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gallery:has(> :nth-child(3)) .preview:first-child {grid-column:1/-1}
 .preview {position:relative;flex:1;overflow:hidden;border-radius:10px;background:#edf3ef;min-width:0}
 .preview img {width:100%;height:clamp(145px,19vh,235px);display:block;object-fit:cover}
 .preview img.portrait {object-fit:contain;background:#102f38}

@@ -102,7 +102,7 @@ async function checkWalks(page) {
   assert.equal(await page.locator('.catalog-head button').count(), 1);
   const times = await page.locator('[data-mode]').evaluateAll(buttons =>
     buttons.map(b => variants[b.dataset.mode].visit));
-  assert.equal(times.length, 13);
+  assert.equal(times.length, 18);
   assert.deepEqual(times, [...times].sort((a, b) => a - b));
   await page.click('[data-mode=palace]');
   await page.click('nav .primary');
@@ -113,10 +113,20 @@ async function checkWalks(page) {
   await page.locator('#lightbox').waitFor({state: 'hidden'});
   assert.equal(await page.evaluate(() => currentPlace().id), 22);
   await page.fill('#query', 'Кузнечный рынок');
-  await page.click('.row[data-full][data-nearby]');
+  await page.click('.row[data-walk=full][data-nearby]');
   assert.equal(await page.locator('article h2').innerText(), 'Кузнечный рынок');
   const results = await page.evaluate(async () => {
     const problems = [];
+    const ids = new Set();
+    for (const v of Object.values(variants)) {
+      for (const stop of v.stops) {
+        ids.add(String(stop.id));
+        stop.nearby.forEach((_, i) => ids.add(stop.id + '.' + (i + 1)));
+      }
+    }
+    if (ids.size !== 156 || Object.keys(guide).length !== ids.size ||
+        [...ids].some(key => !guide[key])) problems.push('catalog');
+    for (const id of Object.keys(photos)) if (!ids.has(id)) problems.push('orphan ' + id);
     for (const [name, variant] of Object.entries(variants)) {
       if (!variant.keys) continue;
       showHome();
@@ -124,10 +134,18 @@ async function checkWalks(page) {
       actions.querySelector('.primary').click();
       for (const [i, stop] of variant.stops.entries()) {
         if (currentPlace() !== stop || !panel.querySelector('.facts')) problems.push(name + ' at ' + i);
+        if (stop.id >= 92) {
+          const key = String(stop.id);
+          if (!photos[key]?.length || !guide[key]?.address || !guide[key]?.metro ||
+              !stop.context || !stop.story || !stop.source.startsWith('https://') ||
+              panel.querySelectorAll('article p').length !== 4 ||
+              panel.querySelectorAll('.preview').length !== photos[key].length ||
+              panel.scrollWidth > panel.clientWidth + 1) problems.push('card ' + key);
+        }
         const next = variant.stops[i + 1];
         if (next) {
           const line = tracks[variant.keys[i]];
-          if (line.at(-1).join() !== next.point.join()) problems.push(name + ' gap ' + i);
+          if (line[0].join() !== stop.point.join() || line.at(-1).join() !== next.point.join()) problems.push(name + ' gap ' + i);
           panel.querySelector('[data-leg]').click();
           if (!line.every(pt => map.getBounds().contains(pt))) problems.push(name + ' preview ' + i);
         } else if (panel.querySelector('.hint').innerText !== variant.finish) problems.push(name + ' finish');
@@ -137,12 +155,51 @@ async function checkWalks(page) {
     }
     const pictures = Object.values(photos).flat();
     for (const photo of pictures) {
-      if (!['CC0', 'Общественное достояние'].includes(photo.license)) problems.push(photo.id);
+      if (!['CC0', 'Общественное достояние'].includes(photo.license)) {
+        const match = /^CC (BY(?:-SA)?) (\d\.\d)$/.exec(photo.license);
+        if (!match || !photo.author || !photo.licenseUrl ||
+            photo.licenseUrl.replace(/\/$/, '') !== 'https://creativecommons.org/licenses/' +
+            match[1].toLowerCase() + '/' + match[2]) problems.push(photo.id);
+      }
       await picture(photo).decode();
     }
     return {problems, pictures: pictures.length};
   });
   assert.deepEqual(results.problems, []);
+  assert.equal(results.pictures, 160);
+  const catalog = fs.readFileSync(path.join(atlas, 'marshrut.html'), 'utf8');
+  const cards = await page.evaluate(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const names = [...document.querySelectorAll('[data-mode]')].map(b => b.dataset.mode);
+    const plural = new Intl.PluralRules('ru');
+    const endings = {one: 'остановка', few: 'остановки', many: 'остановок'};
+    return [...doc.querySelectorAll('.walks li')].map((item, i) => {
+      const name = names[i];
+      const v = variants[name];
+      const a = item.querySelector('a');
+      const stats = item.querySelector('small').textContent;
+      return a.getAttribute('href') === (name === 'short' ? '/' : '/?walk=' + name) &&
+        a.textContent === v.title && item.querySelector('p').textContent === v.summary &&
+        stats === 'С осмотром ≈ ' + minutesText(v.visit) + ' · Пешком ' + minutesText(v.walking) +
+          ' · ' + km(v.total) + ' · ' + v.stops.length + ' ' + endings[plural.select(v.stops.length)];
+    });
+  }, catalog);
+  assert.deepEqual(cards, Array(18).fill(true));
+  for (const name of ['moika', 'nevsky', 'fontanka', 'izmailovsky', 'lavra']) {
+    await page.goto(url + '?walk=' + name);
+    assert.equal(await page.evaluate(() => mode), name);
+    assert.equal(await page.locator('h1').textContent(), await page.evaluate(() => route.title));
+  }
+  for (const [text, id] of [['Строгановский дворец', 95], ['Пассаж', 100], ['Фонтанный дом', 105]]) {
+    await page.fill('#query', text);
+    assert.equal(await page.locator('.row[data-walk]').count(), 1);
+    await page.press('#query', 'Enter');
+    assert.equal(await page.evaluate(() => currentPlace().id), id);
+    await page.locator('.preview').first().click();
+    await page.locator('#lightbox img').evaluate(img => img.decode());
+    assert.ok(await page.locator('#photo-body a[href^="https://creativecommons.org/"]').isVisible());
+    await page.keyboard.press('Escape');
+  }
   console.log('Walks, duration sorting and local images passed.', results.pictures);
 }
 
@@ -213,7 +270,7 @@ async function run() {
     await page.click('#choose');
     await page.click('[data-mode=short]');
     assert.equal(await page.inputValue('#query'), 'Египетский мост');
-    await page.click('.row[data-full]');
+    await page.click('.row[data-walk=full]');
     assert.equal(await page.evaluate(() => currentPlace().id), 84);
     assert.equal(await page.getAttribute('[data-mode=full]', 'aria-pressed'), 'true');
     await checkCards(page, 'short', 70, 7, '29,7 км');
