@@ -1,0 +1,14 @@
+Peshkom Sans 1.0 · Regular, Semibold, Bold
+Петербург пешком, 2026
+
+Designed for the Петербург пешком walking atlas.
+New Russian letterforms and weights. Some Latin letters, numerals and
+punctuation are based on Neva Passage (CC0 1.0, see LICENSE.txt).
+
+CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+To the extent possible under law, all copyright and related rights to
+these font files are waived under CC0 1.0 Universal. You may use,
+modify and redistribute them for any purpose, including commercial use,
+without permission or attribution. No warranty is given.

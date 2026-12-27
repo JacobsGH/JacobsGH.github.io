@@ -1,0 +1,19 @@
+/* Peshkom Sans · CC0 1.0 */
+@font-face {
+  font-family: "Peshkom Sans";
+  src: url("peshkom-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Peshkom Sans";
+  src: url("peshkom-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Peshkom Sans";
+  src: url("peshkom-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}

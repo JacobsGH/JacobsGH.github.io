@@ -288,20 +288,30 @@ async function checkWalks(page) {
   console.log('Walks, duration sorting and local images passed.', results.pictures);
 }
 
-async function checkOverview(page) {
-  const status = await page.evaluate(async () => {
-    // Проверяем фактическую загрузку локальных начертаний, включая кириллицу.
-    for (const weight of [400, 700]) {
-      const faces = await document.fonts.load(weight + ' 16px Tuffy', 'Петербург пешком, Ёжик, № 17');
-      if (!faces.length || !getComputedStyle(document.body).fontFamily.includes('Tuffy')) throw Error('font ' + weight);
-    }
+async function checkTypography(page) {
+  const weights = await page.evaluate(async () => {
     await document.fonts.ready;
+    const result = {};
+    for (const selector of ['body', 'h1', '.atlas-row', '.atlas-row small', '#choose', '#query']) {
+      const style = getComputedStyle(document.querySelector(selector));
+      if (!style.fontFamily.startsWith('"Peshkom Sans"')) throw Error('font family ' + selector);
+      const faces = await document.fonts.load(style.fontWeight + ' 16px "Peshkom Sans"', 'Петербург пешком, Ёжик, № 17');
+      if (!faces.some(f => f.weight === style.fontWeight && f.status === 'loaded')) throw Error('font ' + selector);
+      result[selector] = Number(style.fontWeight);
+    }
+    return result;
+  });
+  assert.deepEqual(weights, {body: 400, h1: 700, '.atlas-row': 600, '.atlas-row small': 400, '#choose': 600, '#query': 400});
+}
+
+async function checkOverview(page) {
+  await checkTypography(page);
+  const status = await page.evaluate(() => {
     return [mode, atlas.pins.length, new Set(atlas.pins.map(p => p.key)).size,
       [...document.querySelectorAll('.atlas-pin')].reduce((n, el) => n + Number(el.dataset.places), 0),
-      lines.getLayers().length, document.querySelectorAll('.atlas-row').length,
-      [...document.fonts].filter(f => f.family.includes('Tuffy') && f.status === 'loaded').length];
+      lines.getLayers().length, document.querySelectorAll('.atlas-row').length];
   });
-  assert.deepEqual(status, ['all',212,212,212,0,212,2]);
+  assert.deepEqual(status, ['all',212,212,212,0,212]);
   // Проверяем сжатые миниатюры списка отдельно от галерей.
   const covers = await page.locator('.atlas-row img').evaluateAll(async images => {
     for (const img of images) {
