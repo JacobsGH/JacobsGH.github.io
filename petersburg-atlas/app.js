@@ -26,7 +26,20 @@ function minutesText(minutes) {
 const duration = meters => minutesText(Math.round(meters / 75));
 const external = (url, label) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>';
 
-// Derive numbering, section boundaries and mileage from the same polylines as the map.
+// Один переход встречается в нескольких прогулках. Измеряем его один раз
+// по всем точкам пешеходной линии, сохраняя разные варианты подхода (суффикс s).
+const legMeters = new Map();
+function measureLeg(key) {
+  if (!legMeters.has(key)) {
+    const path = tracks[key];
+    let length = 0;
+    for (let i = 1; i < path.length; i++) length += L.latLng(path[i]).distanceTo(path[i - 1]);
+    legMeters.set(key, length);
+  }
+  return legMeters.get(key);
+}
+
+// Нумерация, начало участка и километраж зависят от выбранной прогулки.
 function makeRoute(mode) {
   const keys = routes[mode];
   let total = 0;
@@ -47,7 +60,7 @@ function makeRoute(mode) {
     if (stages[group + 1]?.id === id) group++;
     const stage = stages[group];
     const path = tracks[key];
-    const meters = path.slice(1).reduce((s, p, i) => s + L.latLng(p).distanceTo(path[i]), 0);
+    const meters = measureLeg(key);
     stage.start ??= stops.length;
     stage.end = stops.length + 1;
     stage.path.push(...path);
@@ -99,7 +112,7 @@ expand.onclick = () => setExpanded(expand.getAttribute('aria-pressed') !== 'true
 
 const map = L.map('map', {
   minZoom: 10, maxZoom: 19, zoomSnap: 0.25, zoomControl: false,
-  maxBounds: [[59.8, 30.0], [60.1, 30.65]], zoomAnimation: false,
+  maxBounds: [[59.61, 29.56], [60.13, 30.69]], zoomAnimation: false,
   attributionControl: false, keyboard: true
 });
 L.control.attribution({prefix: false}).addTo(map);
@@ -279,6 +292,7 @@ function showHome() {
     '<p>Метки показывают точки осмотра. Уточните часы работы садов и крепости, разводку мостов и временные ограничения.</p>' +
     'Пешеходные линии · ' + external('https://routing.openstreetmap.de/about.html', 'OSRM / FOSSGIS') +
     '<br>Данные © ' + external('https://www.openstreetmap.org/copyright', 'OpenStreetMap, ODbL') +
+    ' · ' + external('https://www.openstreetmap.org/fixthemap', 'Исправить карту') +
     ' · ' + external('https://leafletjs.com/', 'Leaflet') + '</div>',
     '<button class="primary" data-index="0">Начать прогулку <span>→</span></button>');
   fit(route.stages.flatMap(s => s.path));
@@ -360,17 +374,30 @@ function sourceLink(url) {
     'rusmuseumvrm.ru': 'Виртуальный Русский музей',
     'encspb.ru': 'Энциклопедия Петербурга',
     'igardens.ru': 'Сады Русского музея',
-    'visit-petersburg.ru': 'Visit Petersburg'
+    'visit-petersburg.ru': 'Visit Petersburg',
+    'peterhofmuseum.ru': 'ГМЗ «Петергоф»',
+    'tzar.ru': 'ГМЗ «Царское Село»',
+    'eng.navalmuseum.ru': 'Центральный военно-морской музей',
+    'museumpushkin.ru': 'Всероссийский музей А. С. Пушкина'
   })[domain] || domain;
   return external(url, name);
 }
+// Короткие тематические блоки остаются доступны при выключенной озвучке.
 function description(p) {
-  return '<h3>История</h3><p>' + p.history + '</p>' +
-    (p.context ? '<p>' + p.context + '</p>' : '') +
-    '<h3>На что обратить внимание</h3><p>' + p.detail + '</p>' +
-    '<h3>' + p.headline + '</h3><p>' + p.story + '</p>' +
+  return storyBlocks(p).map(([heading, text]) =>
+    '<section class="story-block"><h3>' + heading + '</h3><p>' + text + '</p></section>'
+  ).join('') +
     '<div class="source">' + (p.contextSource ? 'Источники' : 'Источник') + ' · ' + sourceLink(p.source) +
     (p.contextSource ? ' · ' + sourceLink(p.contextSource) : '') + '</div>';
+}
+
+// Время разводки и доступ за ворота меняются. Показываем источник на нужном переходе.
+function accessLink(key) {
+  if (['13-14', '14-15', '15-16', '16-17'].includes(key))
+    return external('https://spbmuseum.ru/themuseum/visitors/regis.php', 'Входы в крепость и часы работы');
+  if (['7-9', '20-21', '20-21s', '21-22'].includes(key))
+    return external('https://mostotrest-spb.ru/news/razvodka-mostov-segodnya', 'График разводки мостов');
+  return '';
 }
 function walkingLink(from, to, label) {
   return external('https://yandex.ru/maps/?rtext=' + from.point.join(',') + '~' + to.point.join(',') +
@@ -414,7 +441,7 @@ function showPlace(i, j = -1) {
     hint = note +
       (next ? '<button data-leg aria-pressed="false">Показать путь до № ' + (i + 2) + ' · ' +
         walk(p.leg) + ' →</button>' : '');
-    links = next ? walkingLink(p, next, 'Пешком до № ' + (i + 2) + ' · ' + walk(p.leg)) +
+    links = next ? accessLink(key) + walkingLink(p, next, 'Пешком до № ' + (i + 2) + ' · ' + walk(p.leg)) +
       '<small>Внешний навигатор может выбрать другой путь.</small>' : '';
     buttons = (i ? '<button data-index="' + (i - 1) + '">← Назад</button>' : '') +
       '<button class="primary" ' + (next ? 'data-index="' + (i + 1) + '">Далее · ' + walk(p.leg) + ' →' :
@@ -493,6 +520,8 @@ function listWalks() {
       '<b>' + minutesText(r.visit) + '</b></button>').join('');
 }
 byId('choose').onclick = () => {
+  walkFilter.value = '';
+  filterWalks();
   catalog.showModal();
   byId('modes').scrollTop = 0;
 };
@@ -505,6 +534,37 @@ catalog.onclick = e => {
 listWalks();
 
 const normalize = text => text.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]+/g, ' ').trim();
+// Индекс названий собираем один раз. Сохраняем номер и прогулку первого
+// вхождения. У двух длинных прогулок приоритет имеет расширенная.
+const placesIndex = new Map();
+const walkIndex = new Map();
+for (const [name, v] of Object.entries(variants)) {
+  v.stops.forEach((p, i) => {
+    if (name !== 'short' && !placesIndex.has(p.id)) placesIndex.set(p.id, {name, i, p});
+    for (const pin of [p, ...p.nearby]) {
+      pin.searchText = normalize(pin.name + ' ' + (pin.aliases || ''));
+    }
+  });
+  walkIndex.set(name, normalize(v.title + ' ' + v.summary + ' ' +
+    v.stops.map(p => p.searchText).join(' ')));
+}
+const walkFilter = byId('walk-filter');
+function filterWalks() {
+  const words = normalize(walkFilter.value).split(' ');
+  let count = 0;
+  for (const button of byId('modes').children) {
+    const text = walkIndex.get(button.dataset.mode);
+    button.hidden = !words.every(w => text.includes(w));
+    if (!button.hidden) count++;
+  }
+  byId('no-walks').hidden = count > 0;
+  byId('modes').scrollTop = 0;
+}
+walkFilter.oninput = filterWalks;
+walkFilter.onkeydown = event => {
+  if (event.key === 'Enter' && !event.isComposing)
+    byId('modes').querySelector('button:not([hidden])')?.click();
+};
 // Accept Latin lookalikes only in marker numbers.
 const labelLetters = {a: 'а', b: 'в', e: 'е', k: 'к'};
 function search() {
@@ -519,7 +579,7 @@ function search() {
   }
   const words = term.split(' ');
   const matches = p => {
-    const title = normalize(p.name + ' ' + (p.aliases || ''));
+    const title = p.searchText;
     return words.every(w => title.includes(w) || (w.startsWith('достоевск') && title.includes('достоевск')));
   };
   let result = '';
@@ -532,18 +592,13 @@ function search() {
       if (number ? normalize(pin.label) === label : matches(pin)) result += nearbyRow(pin);
     }
   });
-  // Show each place once. Keep the current walk first and prefer the full
-  // itinerary for shared stops; some stops belong only to a themed walk.
+  // Цифры относятся только к текущему маршруту. Названия ищем во всём атласе.
   if (!number) {
-    const seen = new Set(route.stops.map(p => p.id));
-    for (const [name, variant] of Object.entries(variants)) {
-      if (name === mode || name === 'short') continue;
-      variant.stops.forEach((p, i) => {
-        if (seen.has(p.id)) return;
-        seen.add(p.id);
-        if (matches(p)) result += row(i, name);
-        for (const pin of p.nearby) if (matches(pin)) result += nearbyRow(pin, name);
-      });
+    const shown = new Set(route.stops.map(p => p.id));
+    for (const [id, {name, i, p}] of placesIndex) {
+      if (shown.has(id)) continue;
+      if (matches(p)) result += row(i, name);
+      for (const pin of p.nearby) if (matches(pin)) result += nearbyRow(pin, name);
     }
   }
   render(result || '<div class="intro">Ничего не найдено. Попробуйте часть названия.</div>',

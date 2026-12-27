@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102f38">
   <title>Петербург пешком — прогулки по Санкт-Петербургу на карте</title>
-  <meta name="description" content="Бесплатный путеводитель по Санкт-Петербургу без рекламы. 23 пеших маршрута на карте, истории 177 мест, 181 изображение.">
+  <meta name="description" content="Бесплатный путеводитель по Санкт-Петербургу без рекламы. 26 пеших маршрутов по городу и пригородам, истории 191 места и архивные фотографии.">
   <link rel="canonical" href="https://peterburg-peshkom.ru/">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
@@ -41,13 +41,20 @@
       </button>
       <p id="estimate">Время включает ходьбу и осмотр с улицы.</p>
     </div>
+    <input id="walk-filter" type="search" placeholder="Район, маршрут или остановка" aria-label="Поиск маршрута" autocomplete="off">
+    <p id="no-walks" role="status" hidden>Нет прогулок по этому запросу. Попробуйте часть названия.</p>
     <div id="modes"></div>
   </dialog>
   <dialog id="lightbox" aria-labelledby="photo-title">
     <button class="close" aria-label="Закрыть фотографию">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
     </button>
-    <div id="photo-body"></div>
+    <div id="photo-body" aria-live="polite"></div>
+    <div id="photo-controls" hidden>
+      <button id="photo-prev" aria-label="Предыдущее фото">←</button>
+      <span id="photo-count"></span>
+      <button id="photo-next" aria-label="Следующее фото">→</button>
+    </div>
   </dialog>
   <main>
     <section class="canvas" aria-label="Интерактивная карта">
@@ -75,7 +82,7 @@
       <div id="panel" tabindex="-1">
         <div class="intro">
           <h2>Маршрут прогулки</h2>
-          <p id="route-description">Атлас доступен бесплатно и без рекламы. Выберите одну из 23 прогулок по Санкт-Петербургу. Пройдите от Лахта Центра к «Газпром Арене», загляните в университетские кварталы или отправьтесь от Смольного собора к Александро-Невской лавре. Среди остановок — Летний сад, Петропавловская крепость и Стрелка Васильевского острова. На карте отмечены достопримечательности, к которым прилагаются исторические справки и подсказки для осмотра. <a href="marshrut.html">Сравнить маршруты и прочитать описания</a>.</p>
+          <p id="route-description">Атлас доступен бесплатно и без рекламы. Выберите одну из 26 прогулок по Санкт-Петербургу, Кронштадту, Петергофу и Пушкину. Пройдите от Лахта Центра к «Газпром Арене», загляните в университетские кварталы или отправьтесь от Смольного собора к Александро-Невской лавре. Среди остановок — Летний сад, Петропавловская крепость и Стрелка Васильевского острова. На карте отмечены достопримечательности, к которым прилагаются исторические справки и подсказки для осмотра. <a href="marshrut.html">Сравнить маршруты и прочитать описания</a>.</p>
           <noscript><p>Для интерактивной карты включите JavaScript.</p></noscript>
         </div>
       </div>

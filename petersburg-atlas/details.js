@@ -10,57 +10,121 @@ const accessNotes = {
   'ж': 'Жилой дом. Осматривайте его с улицы, без захода во двор и подъезды.',
 };
 
-const lightbox = document.getElementById('lightbox');
-lightbox.querySelector('button').onclick = () => lightbox.close();
-lightbox.addEventListener('close', () => document.getElementById('photo-body').replaceChildren());
+// Заголовки и порядок чтения совпадают с экранной версией.
+function storyBlocks(p) {
+  return [
+    ['История', p.history],
+    ['Место в городе', p.context],
+    ['На что обратить внимание', p.detail],
+    [p.headline, p.story],
+    ['В объективе', p.photoStory]
+  ].filter(([, text]) => text);
+}
 
-function picture(photo) {
+const lightbox = document.getElementById('lightbox');
+const photoBody = document.getElementById('photo-body');
+let album = [];
+let slide = 0;
+lightbox.querySelector('.close').onclick = () => lightbox.close();
+lightbox.addEventListener('close', () => {
+  if (lightbox.open) return;
+  photoBody.replaceChildren();
+  album = [];
+});
+
+// Маленькая копия для карточки, полное изображение только по запросу.
+// При частичном обновлении кэша допускаем отсутствие новой миниатюры.
+function picture(photo, thumbnail = false) {
   const img = document.createElement('img');
   if (photo.contain) img.className = 'portrait';
   img.alt = photo.caption;
-  img.src = 'photos/' + photo.id + '.webp';
   img.decoding = 'async';
+  if (thumbnail) img.loading = 'lazy';
+  img.src = (thumbnail ? 'thumbs/' : 'photos/') + photo.id + '.webp';
   return img;
 }
+
+function showPhoto(index) {
+  if (!album.length) return;
+  slide = (index + album.length) % album.length;
+  const photo = album[slide];
+  const title = document.createElement('h3');
+  title.id = 'photo-title';
+  title.textContent = (photo.related ? 'По теме · ' : '') + photo.caption;
+  const credit = document.createElement('small');
+  const link = document.createElement('a');
+  link.href = 'https://commons.wikimedia.org/?curid=' + photo.id;
+  link.textContent = 'Wikimedia Commons ↗';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  credit.append([photo.author, photo.period].filter(Boolean).join(' · ') + ' · ', link, ' · ');
+  if (photo.licenseUrl) {
+    const license = document.createElement('a');
+    license.href = photo.licenseUrl;
+    license.textContent = photo.license;
+    license.target = '_blank';
+    license.rel = 'noopener';
+    credit.append(license, ' · Уменьшено, WebP');
+  } else {
+    credit.append(photo.license);
+  }
+  const image = picture(photo);
+  image.onerror = () => {
+    if (image.parentNode === photoBody) image.replaceWith('Не удалось загрузить фото. Откройте источник ниже.');
+  };
+  photoBody.replaceChildren(image, title, credit);
+  document.getElementById('photo-controls').hidden = album.length < 2;
+  document.getElementById('photo-count').textContent = (slide + 1) + ' из ' + album.length;
+  if (!lightbox.open) lightbox.showModal();
+  lightbox.scrollTop = 0;
+}
+
+document.getElementById('photo-prev').onclick = () => showPhoto(slide - 1);
+document.getElementById('photo-next').onclick = () => showPhoto(slide + 1);
+lightbox.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    showPhoto(slide + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+let touchStart;
+photoBody.addEventListener('touchstart', e => {
+  touchStart = e.touches.length === 1 ? e.touches[0] : null;
+}, {passive: true});
+photoBody.addEventListener('touchend', e => {
+  if (!touchStart || e.touches.length) return;
+  const dx = e.changedTouches[0].clientX - touchStart.clientX;
+  const dy = e.changedTouches[0].clientY - touchStart.clientY;
+  if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) showPhoto(slide + (dx < 0 ? 1 : -1));
+  touchStart = null;
+});
 
 function gallery(items) {
   const frame = document.createElement('div');
   frame.className = 'gallery';
-  for (const photo of items) {
+  items.forEach((photo, index) => {
     const open = document.createElement('button');
     open.className = 'preview';
     open.setAttribute('aria-label', 'Увеличить · ' + photo.caption);
-    const img = picture(photo);
-    img.onerror = () => open.remove();
+    const img = picture(photo, true);
+    img.onerror = () => {
+      img.onerror = () => open.remove();
+      img.src = 'photos/' + photo.id + '.webp';
+    };
     const caption = document.createElement('span');
-    caption.textContent = photo.period || 'Увеличить';
+    caption.textContent = photo.related ? 'По теме' : photo.period || 'Увеличить';
     open.append(img, caption);
     open.onclick = () => {
-      const body = document.getElementById('photo-body');
-      const title = document.createElement('h3');
-      title.id = 'photo-title';
-      title.textContent = photo.caption;
-      const credit = document.createElement('small');
-      const link = document.createElement('a');
-      link.href = 'https://commons.wikimedia.org/?curid=' + photo.id;
-      link.textContent = 'Wikimedia Commons ↗';
-      link.target = '_blank';
-      link.rel = 'noopener';
-      credit.append([photo.author, photo.period].filter(Boolean).join(' · ') + ' · ', link, ' · ');
-      if (photo.licenseUrl) {
-        const license = document.createElement('a');
-        license.href = photo.licenseUrl;
-        license.textContent = photo.license;
-        license.target = '_blank';
-        license.rel = 'noopener';
-        credit.append(license, ' · Уменьшено, WebP');
-      } else {
-        credit.append(photo.license);
-      }
-      body.replaceChildren(picture(photo), title, credit);
-      lightbox.showModal();
+      album = items;
+      showPhoto(index);
     };
     frame.append(open);
+  });
+  if (items.every(photo => photo.related)) {
+    const text = document.createElement('small');
+    text.className = 'photo-note';
+    text.textContent = items.map(photo => photo.caption).join(' · ');
+    frame.append(text);
   }
   return frame;
 }
@@ -79,7 +143,7 @@ function readAloud(button, p) {
     return;
   }
   const synth = window.speechSynthesis;
-  const paragraphs = [p.name, p.history, p.context, p.detail, p.headline, p.story].filter(Boolean);
+  const paragraphs = [p.name, ...storyBlocks(p).flat()];
   const voice = synth.getVoices().find(v => /^ru\b/i.test(v.lang) && v.localService);
   function next() {
     if (!paragraphs.length) {
@@ -113,7 +177,8 @@ function addGuide(p) {
   const location = document.createElement('div');
   location.textContent = info.address;
   const metro = document.createElement('small');
-  metro.textContent = 'Метро «' + info.metro + '» · Осмотр ≈ ' + info.minutes + ' мин';
+  const origin = info.transit || ('Метро «' + info.metro + '»');
+  metro.textContent = origin + ' · Осмотр ≈ ' + info.minutes + ' мин';
   const feature = document.createElement('div');
   feature.textContent = info.feature;
   facts.append(location, metro, feature);
@@ -137,7 +202,7 @@ function addGuide(p) {
     listen.className = 'listen';
     listen.textContent = 'Слушать рассказ';
     listen.onclick = () => readAloud(listen, p);
-    article.querySelector('h3').before(listen);
+    article.querySelector('.story-block').before(listen);
   }
 }
 window.addEventListener('pagehide', stopReading);

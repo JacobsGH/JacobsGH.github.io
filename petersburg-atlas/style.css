@@ -212,8 +212,8 @@ dialog::backdrop {background:#05232cc2}
 #modes small {display:block;font-size:13px;color:var(--quiet);font-weight:450;margin-top:4px}
 .rank {width:29px;height:29px;background:#edf2ef;border-radius:50%;display:grid;place-items:center;font-size:14px}
 .gallery {display:flex;gap:6px;margin-top:14px}
-.gallery:has(> :nth-child(3)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.gallery:has(> :nth-child(3)) .preview:first-child {grid-column:1/-1}
+.gallery:has(> .preview:nth-of-type(3)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gallery:has(> .preview:nth-of-type(3):last-of-type) .preview:first-child {grid-column:1/-1}
 .preview {position:relative;flex:1;overflow:hidden;border-radius:10px;background:#edf3ef;min-width:0}
 .preview img {width:100%;height:clamp(145px,19vh,235px);display:block;object-fit:cover}
 .preview img.portrait {object-fit:contain;background:#102f38}
@@ -260,4 +260,26 @@ dialog::backdrop {background:#05232cc2}
   .catalog-head h2 {font-size:21px}
   #estimate {font-size:12px}
   #photo-body img {max-height:60dvh}
+}
+
+/* Поле фильтра остаётся над списком, пока прокручиваются маршруты. */
+#walk-filter {width:auto;flex-shrink:0;font:inherit;color:var(--ink);background:#f4f8f6;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:12px 18px;min-width:0}
+#walk-filter:focus {outline:2px solid var(--teal)}
+#modes button[hidden],#photo-controls[hidden] {display:none}
+#no-walks {margin:10px 20px;color:var(--quiet)}
+.story-block {border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.story-block h3 {color:var(--teal);margin:0 0 6px;text-wrap:balance}
+.story-block p {overflow-wrap:break-word}
+#photo-body small {overflow-wrap:anywhere}
+.gallery {flex-wrap:wrap}
+.gallery .photo-note {grid-column:1/-1;flex-basis:100%;font-size:13px;color:var(--quiet);line-height:1.45;padding-top:2px}
+#photo-controls button:focus-visible {outline-color:white}
+#photo-controls {display:flex;align-items:center;justify-content:center;gap:16px;padding:0 12px 12px;font-variant-numeric:tabular-nums}
+#photo-controls button {width:46px;height:44px;font-size:20px;color:white;background:#28505b;border-radius:10px}
+#photo-controls button:hover {background:var(--teal)}
+#lightbox:has(#photo-controls:not([hidden])) #photo-body img {max-height:calc(75dvh - 90px)}
+@media(max-height:420px){
+  #walk-filter {margin:4px 12px;padding:6px 10px}
+  #estimate {display:none}
+  #lightbox:has(#photo-controls:not([hidden])) #photo-body img {max-height:48dvh}
 }
