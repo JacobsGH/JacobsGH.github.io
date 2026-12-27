@@ -102,7 +102,7 @@ async function checkWalks(page) {
   assert.equal(await page.locator('.catalog-head button').count(), 1);
   const times = await page.locator('[data-mode]').evaluateAll(buttons =>
     buttons.map(b => variants[b.dataset.mode].visit));
-  assert.equal(times.length, 18);
+  assert.equal(times.length, 23);
   assert.deepEqual(times, [...times].sort((a, b) => a - b));
   await page.click('[data-mode=palace]');
   await page.click('nav .primary');
@@ -124,7 +124,7 @@ async function checkWalks(page) {
         stop.nearby.forEach((_, i) => ids.add(stop.id + '.' + (i + 1)));
       }
     }
-    if (ids.size !== 156 || Object.keys(guide).length !== ids.size ||
+    if (ids.size !== 177 || Object.keys(guide).length !== ids.size ||
         [...ids].some(key => !guide[key])) problems.push('catalog');
     for (const id of Object.keys(photos)) if (!ids.has(id)) problems.push('orphan ' + id);
     for (const [name, variant] of Object.entries(variants)) {
@@ -166,7 +166,7 @@ async function checkWalks(page) {
     return {problems, pictures: pictures.length};
   });
   assert.deepEqual(results.problems, []);
-  assert.equal(results.pictures, 160);
+  assert.equal(results.pictures, 181);
   const catalog = fs.readFileSync(path.join(atlas, 'marshrut.html'), 'utf8');
   const cards = await page.evaluate(html => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -184,13 +184,21 @@ async function checkWalks(page) {
           ' · ' + km(v.total) + ' · ' + v.stops.length + ' ' + endings[plural.select(v.stops.length)];
     });
   }, catalog);
-  assert.deepEqual(cards, Array(18).fill(true));
-  for (const name of ['moika', 'nevsky', 'fontanka', 'izmailovsky', 'lavra']) {
+  assert.deepEqual(cards, Array(23).fill(true));
+  for (const name of ['bay', 'students', 'phys', 'chesme', 'islandwest', 'moika', 'nevsky', 'fontanka', 'izmailovsky', 'lavra']) {
     await page.goto(url + '?walk=' + name);
     assert.equal(await page.evaluate(() => mode), name);
     assert.equal(await page.locator('h1').textContent(), await page.evaluate(() => route.title));
+    if (name === 'bay' || name === 'islandwest') {
+      await page.fill('#query', 'Газпром Арена');
+      assert.equal(await page.locator('.row[data-index]').count(), 1);
+      await page.press('#query', 'Enter');
+      assert.equal(await page.evaluate(() => mode), name);
+      assert.equal(await page.evaluate(() => currentPlace().id), 110);
+    }
   }
-  for (const [text, id] of [['Строгановский дворец', 95], ['Пассаж', 100], ['Фонтанный дом', 105]]) {
+  for (const [text, id] of [['Строгановский дворец', 95], ['Пассаж', 100], ['Фонтанный дом', 105],
+    ['Лахта центр', 107], ['Сибур Арена', 113], ['Политех Петра', 117], ['ЛЭТИ', 125], ['ГУАП', 118]]) {
     await page.fill('#query', text);
     assert.equal(await page.locator('.row[data-walk]').count(), 1);
     await page.press('#query', 'Enter');
@@ -280,6 +288,22 @@ async function run() {
     await page.click('[data-mode=short]');
     for (const [width, height] of [[320,568], [480,320], [568,320], [844,390], [768,1024], [1440,900]]) {
       await page.setViewportSize({width, height});
+      const districtIssues = await page.evaluate(() => {
+        const issues = [];
+        for (const name of ['bay', 'islandwest', 'students', 'phys', 'chesme']) {
+          switchMode(name);
+          if (route.stops.some(p => !map.getBounds().contains(p.point))) issues.push(name);
+          route.stops.forEach((p, i) => {
+            showPlace(i);
+            if (!map.getBounds().contains(p.point) ||
+                [panel, actions, document.body].some(el => el.scrollWidth > el.clientWidth + 1))
+              issues.push(p.name);
+          });
+        }
+        switchMode('short');
+        return issues;
+      });
+      assert.deepEqual(districtIssues, [], width + '×' + height);
       await page.click('#choose');
       for (const selector of ['#choose .chevron', '#catalog .close svg']) {
         const centered = await page.locator(selector).evaluate(icon => {
